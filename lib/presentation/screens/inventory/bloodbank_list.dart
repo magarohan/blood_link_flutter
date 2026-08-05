@@ -1,9 +1,10 @@
 import 'package:blood_link/core/service/firestore_service.dart';
 import 'package:blood_link/data/models/blood_bank_model.dart' as model;
-import 'package:flutter/material.dart';
-import 'package:blood_link/themes/colors.dart';
+import 'package:blood_link/presentation/screens/custom_map_picker_dialog.dart';
 import 'package:blood_link/presentation/screens/inventory/blood_bank_inventory.dart';
-import 'package:blood_link/presentation/screens/map_page.dart';
+import 'package:blood_link/themes/colors.dart';
+import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 class BloodBankList extends StatefulWidget {
   const BloodBankList({super.key});
@@ -51,6 +52,13 @@ class _BloodBankListState extends State<BloodBankList> {
             },
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.pushNamed(context, '/addBloodBank');
+        },
+        backgroundColor: MyColors.primaryColor,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
@@ -117,22 +125,14 @@ class _BloodBankListState extends State<BloodBankList> {
                       ? double.tryParse(bloodBank.longitude!)
                       : null;
 
-                  if (lat != null && lng != null && lat != 0.0 && lng != 0.0) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MapPage(
-                          name: bloodBank.name,
-                          latitude: lat,
-                          longitude: lng,
-                        ),
-                      ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Invalid location data')),
-                    );
-                  }
+                  showDialog(
+                    context: context,
+                    builder: (context) => MapPickerDialog(
+                      initialLocation: (lat != null && lng != null)
+                          ? LatLng(lat, lng)
+                          : null,
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,

@@ -10,7 +10,7 @@ import '../../../config/app_config.dart';
 import '../../../data/models/user_model.dart';
 
 class UpdateDonorPage extends StatefulWidget {
-  final Map<String, dynamic> donor;
+  final UserModel donor;
 
   const UpdateDonorPage({super.key, required this.donor});
 
@@ -32,12 +32,12 @@ class UpdateDonorPageState extends State<UpdateDonorPage> {
   void initState() {
     super.initState();
     _configFuture = AppConfig.loadFromAsset();
-    _nameController.text = widget.donor['fullName'] ?? '';
-    _emailController.text = widget.donor['email'] ?? '';
-    _phoneController.text = widget.donor['phoneNumber'] ?? '';
-    _bloodTypeController.text = widget.donor['bloodType'] ?? '';
-    _rhFactorController.text = widget.donor['rhFactor'] ?? '';
-    _locationController.text = widget.donor['location'] ?? '';
+    _nameController.text = widget.donor.name;
+    _emailController.text = widget.donor.email;
+    _phoneController.text = widget.donor.phoneNumber;
+    _bloodTypeController.text = widget.donor.bloodType ?? '';
+    _rhFactorController.text = widget.donor.rhFactor ?? '';
+    _locationController.text = widget.donor.location;
   }
 
   // Future<void> updateDonor(AppConfig config) async {
@@ -150,8 +150,7 @@ class UpdateDonorPageState extends State<UpdateDonorPage> {
                     const SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () {
-                        final donor = UserModel(
-                          id: widget.donor['_id'] ?? '',
+                        final updatedDonor = widget.donor.copyWith(
                           name: _nameController.text,
                           email: _emailController.text,
                           phoneNumber: _phoneController.text,
@@ -159,9 +158,8 @@ class UpdateDonorPageState extends State<UpdateDonorPage> {
                           rhFactor: _rhFactorController.text,
                           location: _locationController.text,
                         );
-                        context
-                            .read<MainBloc>()
-                            .add(DonorUpdated(id: donor.id, model: donor));
+                        context.read<MainBloc>().add(DonorUpdated(
+                            id: updatedDonor.id, model: updatedDonor));
                       },
                       style: ElevatedButton.styleFrom(
                           backgroundColor: MyColors.primaryColor),

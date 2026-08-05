@@ -26,17 +26,17 @@ class CustomDropdownWidget extends StatelessWidget {
           label,
           style: const TextStyle(
             fontWeight: FontWeight.w500,
-            fontSize: 18,
+            fontSize: 14,
           ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          initialValue: value,
+          value: value,
           onChanged: onChanged,
           items: items.map((String item) {
             return DropdownMenuItem<String>(
               value: item,
-              child: Text(item),
+              child: Text(item, style: const TextStyle(fontSize: 14)),
             );
           }).toList(),
           decoration: InputDecoration(

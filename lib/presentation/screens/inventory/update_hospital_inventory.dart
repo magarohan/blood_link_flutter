@@ -9,7 +9,8 @@ class UpdateHospitalInventory extends StatefulWidget {
   const UpdateHospitalInventory({super.key, required this.hospitalBlood});
 
   @override
-  State<UpdateHospitalInventory> createState() => _UpdateHospitalInventoryState();
+  State<UpdateHospitalInventory> createState() =>
+      _UpdateHospitalInventoryState();
 }
 
 class _UpdateHospitalInventoryState extends State<UpdateHospitalInventory> {
@@ -42,74 +43,89 @@ class _UpdateHospitalInventoryState extends State<UpdateHospitalInventory> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
-      appBar: AppBar(
-        title: Text('Update ${_currentBlood.bloodType}${_currentBlood.rhFactor}',
-            style: const TextStyle(color: Colors.white)),
-        backgroundColor: MyColors.primaryColor,
+    return AlertDialog(
+      title: Text(
+        'Update ${_currentBlood.bloodType}${_currentBlood.rhFactor}',
+        style: TextStyle(color: MyColors.primaryColor),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+      content: SingleChildScrollView(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _buildComponentRow('Whole Blood', _currentBlood.components.wholeBlood, (val) {
+            _buildComponentRow(
+                'Whole Blood', _currentBlood.components.wholeBlood, (val) {
               setState(() {
                 _currentBlood = _currentBlood.copyWith(
-                  components: _currentBlood.components.copyWith(wholeBlood: val),
+                  components:
+                      _currentBlood.components.copyWith(wholeBlood: val),
                 );
               });
             }),
-            _buildComponentRow('Red Blood Cells', _currentBlood.components.redBloodCells, (val) {
+            _buildComponentRow(
+                'Red Blood Cells', _currentBlood.components.redBloodCells,
+                (val) {
               setState(() {
                 _currentBlood = _currentBlood.copyWith(
-                  components: _currentBlood.components.copyWith(redBloodCells: val),
+                  components:
+                      _currentBlood.components.copyWith(redBloodCells: val),
                 );
               });
             }),
-            _buildComponentRow('White Blood Cells', _currentBlood.components.whiteBloodCells, (val) {
+            _buildComponentRow(
+                'White Blood Cells', _currentBlood.components.whiteBloodCells,
+                (val) {
               setState(() {
                 _currentBlood = _currentBlood.copyWith(
-                  components: _currentBlood.components.copyWith(whiteBloodCells: val),
+                  components:
+                      _currentBlood.components.copyWith(whiteBloodCells: val),
                 );
               });
             }),
-            _buildComponentRow('Platelets', _currentBlood.components.platelets, (val) {
+            _buildComponentRow('Platelets', _currentBlood.components.platelets,
+                (val) {
               setState(() {
                 _currentBlood = _currentBlood.copyWith(
                   components: _currentBlood.components.copyWith(platelets: val),
                 );
               });
             }),
-            _buildComponentRow('Plasma', _currentBlood.components.plasma, (val) {
+            _buildComponentRow('Plasma', _currentBlood.components.plasma,
+                (val) {
               setState(() {
                 _currentBlood = _currentBlood.copyWith(
                   components: _currentBlood.components.copyWith(plasma: val),
                 );
               });
             }),
-            _buildComponentRow('Cryoprecipitate', _currentBlood.components.cryoprecipitate, (val) {
+            _buildComponentRow(
+                'Cryoprecipitate', _currentBlood.components.cryoprecipitate,
+                (val) {
               setState(() {
                 _currentBlood = _currentBlood.copyWith(
-                  components: _currentBlood.components.copyWith(cryoprecipitate: val),
+                  components:
+                      _currentBlood.components.copyWith(cryoprecipitate: val),
                 );
               });
             }),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: _updateInventory,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: MyColors.primaryColor,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-              ),
-              child: const Text(
-                "Save Changes",
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _updateInventory,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: MyColors.primaryColor,
+          ),
+          child: const Text(
+            "Save Changes",
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 
@@ -119,22 +135,30 @@ class _UpdateHospitalInventoryState extends State<UpdateHospitalInventory> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(label,
+              style:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           Row(
             children: [
               IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
                 onPressed: () => onChanged(value > 0 ? value - 1 : 0),
-                icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                icon:
+                    const Icon(Icons.remove_circle_outline, color: Colors.red),
               ),
               SizedBox(
-                width: 50,
+                width: 40,
                 child: Text(
                   '$value',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
               IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
                 onPressed: () => onChanged(value + 1),
                 icon: const Icon(Icons.add_circle_outline, color: Colors.green),
               ),

@@ -6,6 +6,7 @@ import 'package:blood_link/repository/repository.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/custom_dropdown_widget.dart';
 import 'login.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -26,6 +27,8 @@ class SignupScreenState extends State<SignupScreen> {
 
   final Repository _authRepository = Repository();
   late Future<AppConfig> _configFuture;
+  String? _selectedBloodType;
+  String? _selectedRHFactor;
 
   bool _isLoading = false;
 
@@ -177,16 +180,31 @@ class SignupScreenState extends State<SignupScreen> {
                     isPassword: false,
                   ),
                   const SizedBox(height: 10),
-                  CustomTextField(
-                    controller: _bloodTypeController,
-                    hint: 'Blood Type',
-                    isPassword: false,
+                  CustomDropdownWidget(
+                    label: "Blood Type",
+                    items: const ["A", "B", "AB", "O"],
+                    value: _selectedBloodType,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedBloodType = value;
+                        _bloodTypeController.text = value ?? '';
+                      });
+                    },
                   ),
                   const SizedBox(height: 10),
-                  CustomTextField(
-                    controller: _rhFactorController,
-                    hint: 'Rh Factor',
-                    isPassword: false,
+                  CustomDropdownWidget(
+                    label: "RH Factor",
+                    items: const [
+                      "+",
+                      "-",
+                    ],
+                    value: _selectedRHFactor,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedRHFactor = value;
+                        _rhFactorController.text = value ?? '';
+                      });
+                    },
                   ),
                   const SizedBox(height: 10),
                   CustomTextField(
@@ -239,6 +257,9 @@ class SignupScreenState extends State<SignupScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(
+                    height: 30,
+                  )
                 ],
               ),
             ),

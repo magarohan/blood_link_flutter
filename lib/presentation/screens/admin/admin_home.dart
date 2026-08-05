@@ -36,19 +36,42 @@ class _AdminHomeState extends State<AdminHome> {
         backgroundColor: MyColors.primaryColor,
         elevation: 2,
         title: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Text("Admin Panel",
-                style: TextStyle(color: Colors.white, fontSize: 18)),
+            const Text(
+              "Admin Panel",
+              style: TextStyle(color: Colors.white, fontSize: 18),
+            ),
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Column(
               children: [
-                _buildFeatureCard(
-                    context, Icons.people, "Staffs", '/staffManagementPage'),
-                _buildFeatureCard(
-                    context, Icons.person, "Donors", '/donorManagementPage'),
-                _buildFeatureCard(
-                    context, Icons.doorbell, "Requests", '/bloodRequestsPage'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildFeatureCard(context, Icons.people, "Staffs",
+                          '/staffManagementPage'),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildFeatureCard(context, Icons.person, "Donors",
+                          '/donorManagementPage'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildFeatureCard(context, Icons.doorbell,
+                          "Requests", '/bloodRequestsPage'),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildFeatureCard(context, Icons.local_hospital,
+                          "Banks", '/bloodBankList'),
+                    ),
+                  ],
+                ),
               ],
             ),
           ],
@@ -58,7 +81,7 @@ class _AdminHomeState extends State<AdminHome> {
             bottom: Radius.circular(30),
           ),
         ),
-        toolbarHeight: 150, // Increases the AppBar height
+        toolbarHeight: 250, // Increased height for two rows
       ),
       body: StreamBuilder<List<HospitalBlood>>(
         stream: _firestoreService.streamAllHospitalBlood(),
@@ -158,11 +181,10 @@ class _AdminHomeState extends State<AdminHome> {
           const SizedBox(height: 10),
           ElevatedButton(
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) =>
-                        UpdateHospitalInventory(hospitalBlood: hospitalBlood)),
+              showDialog(
+                context: context,
+                builder: (context) =>
+                    UpdateHospitalInventory(hospitalBlood: hospitalBlood),
               );
             },
             style: ElevatedButton.styleFrom(
@@ -184,8 +206,8 @@ class _AdminHomeState extends State<AdminHome> {
         Navigator.pushNamed(context, route);
       },
       child: Container(
-        width: 110,
         height: 100,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: MyColors.primaryColor),
@@ -204,7 +226,12 @@ class _AdminHomeState extends State<AdminHome> {
           children: [
             Icon(icon, color: MyColors.primaryColor, size: 30),
             const SizedBox(height: 10),
-            Text(title, style: TextStyle(color: MyColors.primaryColor)),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: MyColors.primaryColor),
+            ),
           ],
         ),
       ),

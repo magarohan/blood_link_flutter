@@ -1,5 +1,6 @@
 import 'package:blood_link/bloc/auth/main_bloc.dart';
 import 'package:blood_link/presentation/screens/add_request_page.dart';
+import 'package:blood_link/presentation/screens/admin/add_blood_bank.dart';
 import 'package:blood_link/presentation/screens/admin/donor_management.dart';
 import 'package:blood_link/presentation/screens/admin/staff_managent.dart';
 import 'package:blood_link/presentation/screens/auth/login.dart';
@@ -53,6 +54,7 @@ class MyApp extends StatelessWidget {
           '/donorManagementPage': (context) => const DonorManagementPage(),
           '/bloodRequestsPage': (context) => const BloodRequestsPage(),
           '/bloodBankList': (context) => const BloodBankList(),
+          '/addBloodBank': (context) => const AddBloodBankPage(),
           '/addRequestPage': (context) => const AddRequestPage(),
           '/donorHome': (context) => const HomeScreen(),
           '/profile': (context) => const ProfilePage(),

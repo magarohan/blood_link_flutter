@@ -1,3 +1,4 @@
+import 'package:blood_link/data/models/user_model.dart';
 import 'package:blood_link/presentation/screens/admin/update_donor_page.dart';
 import 'package:blood_link/repository/repository.dart';
 import 'package:blood_link/themes/colors.dart';
@@ -12,7 +13,7 @@ class DonorManagementPage extends StatefulWidget {
 
 class DonorManagementPageState extends State<DonorManagementPage> {
   final Repository repository = Repository();
-  List<dynamic> donors = [];
+  List<UserModel> donors = [];
   bool isLoading = true;
   String errorMessage = "";
 
@@ -81,19 +82,21 @@ class DonorManagementPageState extends State<DonorManagementPage> {
     );
   }
 
-  Widget _buildDonorCard(Map<String, dynamic> donor) {
+  Widget _buildDonorCard(UserModel donor) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16.0),
       child: ListTile(
-        title: Text(donor["fullName"] ?? "No Name"),
+        title: Text(donor.name.isNotEmpty ? donor.name : "No Name"),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Email: ${donor["email"] ?? "N/A"}"),
-            Text("Phone: ${donor["phoneNumber"] ?? "N/A"}"),
-            Text("Blood Type: ${donor["bloodType"] ?? "N/A"}"),
-            Text("RH Factor: ${donor["rhFactor"] ?? "N/A"}"),
-            Text("Location: ${donor["location"] ?? "N/A"}"),
+            Text("Email: ${donor.email.isNotEmpty ? donor.email : "N/A"}"),
+            Text(
+                "Phone: ${donor.phoneNumber.isNotEmpty ? donor.phoneNumber : "N/A"}"),
+            Text("Blood Type: ${donor.bloodType ?? "N/A"}"),
+            Text("RH Factor: ${donor.rhFactor ?? "N/A"}"),
+            Text(
+                "Location: ${donor.location.isNotEmpty ? donor.location : "N/A"}"),
           ],
         ),
         trailing: Row(
@@ -116,7 +119,7 @@ class DonorManagementPageState extends State<DonorManagementPage> {
               icon: Icon(Icons.delete, color: MyColors.primaryColor),
               onPressed: () async {
                 try {
-                  await repository.deleteDonor(donor["_id"]);
+                  await repository.deleteDonor(donor.id);
                   _fetchDonors();
                 } catch (e) {
                   ScaffoldMessenger.of(context).showSnackBar(

@@ -3,7 +3,7 @@ import 'package:blood_link/bloc/auth/main_event.dart';
 import 'package:blood_link/bloc/auth/main_state.dart';
 import 'package:blood_link/core/constants/enums.dart';
 import 'package:blood_link/core/constants/icons.dart';
-import 'package:blood_link/presentation/screens/admin_home.dart';
+import 'package:blood_link/presentation/screens/admin/admin_home.dart';
 import 'package:blood_link/presentation/screens/auth/signup.dart';
 import 'package:blood_link/presentation/screens/blood_bank.dart';
 import 'package:blood_link/presentation/screens/home.dart';
@@ -112,92 +112,96 @@ class _LoginScreenState extends State<LoginScreen> {
             body: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  spacing: 10,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset('assets/blood_drop.png', height: 60),
-                        Text(
-                          'Blood Link',
-                          style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: MyColors.primaryColor),
-                        ),
-                      ],
-                    ),
-                    CustomTextField(
-                      icon: SvgPicture.asset(
-                        kMailIcon,
-                        colorFilter: ColorFilter.mode(
-                            MyColors.primaryColor, BlendMode.srcIn),
+                child: SingleChildScrollView(
+                  child: Column(
+                    spacing: 10,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset('assets/blood_drop.png', height: 60),
+                          Text(
+                            'Blood Link',
+                            style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: MyColors.primaryColor),
+                          ),
+                        ],
                       ),
-                      isPassword: false,
-                      controller: _emailController,
-                      hint: "email@bloodlink.com",
-                      label: "Enter your email address",
-                    ),
-                    CustomTextField(
-                      isPassword: true,
-                      label: "Enter Password",
-                      icon: SvgPicture.asset(
-                        kPasswordIcon,
-                        colorFilter: ColorFilter.mode(
-                            MyColors.primaryColor, BlendMode.srcIn),
-                      ),
-                      controller: _passwordController,
-                      hint: "********",
-                    ),
-                    CustomDropdownWidget(
-                      label: "User Type",
-                      items: userType,
-                      value: _selectedUserType,
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedUserType = value;
-                        });
-                      },
-                    ),
-                    const SizedBox(
-                      height: 30,
-                    ),
-                    state.status == AppStatus.loading
-                        ? const CircularProgressIndicator()
-                        : CustomButton(
-                            title: "Login",
-                            onTap: _login,
-                            isFilled: true,
-                          ),
-                    Row(
-                      spacing: 5,
-                      children: [
-                        Expanded(
-                          child: Divider(
-                            color: MyColors.primaryColor.withValues(alpha: 0.5),
-                          ),
+                      CustomTextField(
+                        icon: SvgPicture.asset(
+                          kMailIcon,
+                          colorFilter: ColorFilter.mode(
+                              MyColors.primaryColor, BlendMode.srcIn),
                         ),
-                        const Text("New to blood link ?"),
-                        Expanded(
-                          child: Divider(
-                            color: MyColors.primaryColor.withValues(alpha: 0.5),
-                          ),
-                        )
-                      ],
-                    ),
-                    CustomButton(
-                        title: "Create an account",
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const SignupScreen(),
-                            ),
-                          );
+                        isPassword: false,
+                        controller: _emailController,
+                        hint: "email@bloodlink.com",
+                        label: "Enter your email address",
+                      ),
+                      CustomTextField(
+                        isPassword: true,
+                        label: "Enter Password",
+                        icon: SvgPicture.asset(
+                          kPasswordIcon,
+                          colorFilter: ColorFilter.mode(
+                              MyColors.primaryColor, BlendMode.srcIn),
+                        ),
+                        controller: _passwordController,
+                        hint: "********",
+                      ),
+                      CustomDropdownWidget(
+                        label: "User Type",
+                        items: userType,
+                        value: _selectedUserType,
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedUserType = value;
+                          });
                         },
-                        isFilled: false)
-                  ],
+                      ),
+                      const SizedBox(
+                        height: 30,
+                      ),
+                      state.status == AppStatus.loading
+                          ? const CircularProgressIndicator()
+                          : CustomButton(
+                              title: "Login",
+                              onTap: _login,
+                              isFilled: true,
+                            ),
+                      Row(
+                        spacing: 5,
+                        children: [
+                          Expanded(
+                            child: Divider(
+                              color:
+                                  MyColors.primaryColor.withValues(alpha: 0.5),
+                            ),
+                          ),
+                          const Text("New to blood link ?"),
+                          Expanded(
+                            child: Divider(
+                              color:
+                                  MyColors.primaryColor.withValues(alpha: 0.5),
+                            ),
+                          )
+                        ],
+                      ),
+                      CustomButton(
+                          title: "Create an account",
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SignupScreen(),
+                              ),
+                            );
+                          },
+                          isFilled: false)
+                    ],
+                  ),
                 ),
               ),
             ),

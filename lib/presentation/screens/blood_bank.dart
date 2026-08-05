@@ -1,8 +1,10 @@
 import 'package:blood_link/core/service/firestore_service.dart';
 import 'package:blood_link/data/models/blood_model.dart';
 import 'package:blood_link/presentation/screens/auth/login.dart';
-import 'package:blood_link/themes/colors.dart';
 import 'package:blood_link/presentation/screens/inventory/update_blood_inventory.dart';
+import 'package:blood_link/presentation/widgets/custom_dropdown_widget.dart';
+import 'package:blood_link/presentation/widgets/custom_text_field.dart';
+import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:pie_chart/pie_chart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,6 +68,126 @@ class _BloodBankDashboardState extends State<BloodBankDashboard> {
         MaterialPageRoute(builder: (context) => const LoginScreen()),
       );
     }
+  }
+
+  void _showAddInventoryDialog() {
+    String selectedBloodType = 'A';
+    String selectedRhFactor = '+';
+    final TextEditingController wholeBloodController = TextEditingController();
+    final TextEditingController rbcController = TextEditingController();
+    final TextEditingController wbcController = TextEditingController();
+    final TextEditingController plateletsController = TextEditingController();
+    final TextEditingController plasmaController = TextEditingController();
+    final TextEditingController cryoController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Add Blood Inventory'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomDropdownWidget(
+                      label: 'Blood Type',
+                      items: const ['A', 'B', 'AB', 'O'],
+                      value: selectedBloodType,
+                      onChanged: (value) {
+                        setDialogState(() {
+                          selectedBloodType = value!;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    CustomDropdownWidget(
+                      label: 'Rh Factor',
+                      items: const ['+', '-'],
+                      value: selectedRhFactor,
+                      onChanged: (value) {
+                        setDialogState(() {
+                          selectedRhFactor = value!;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'Whole Blood (Pints)',
+                      controller: wholeBloodController,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'RBC (ml)',
+                      controller: rbcController,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'WBC (ml)',
+                      controller: wbcController,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'Platelets (ml)',
+                      controller: plateletsController,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'Plasma (ml)',
+                      controller: plasmaController,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'Cryoprecipitate (ml)',
+                      controller: cryoController,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    final blood = Blood(
+                      bloodBankId: widget.bloodBankId,
+                      bloodType: selectedBloodType,
+                      rhFactor: selectedRhFactor,
+                      components: BloodComponents(
+                        wholeBlood:
+                            int.tryParse(wholeBloodController.text) ?? 0,
+                        redBloodCells: int.tryParse(rbcController.text) ?? 0,
+                        whiteBloodCells: int.tryParse(wbcController.text) ?? 0,
+                        platelets: int.tryParse(plateletsController.text) ?? 0,
+                        plasma: int.tryParse(plasmaController.text) ?? 0,
+                        cryoprecipitate: int.tryParse(cryoController.text) ?? 0,
+                      ),
+                      createdAt: DateTime.now(),
+                    );
+                    await _firestoreService.saveBlood(blood);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: MyColors.primaryColor,
+                  ),
+                  child:
+                      const Text('Save', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -204,6 +326,11 @@ class _BloodBankDashboardState extends State<BloodBankDashboard> {
             ),
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddInventoryDialog,
+        backgroundColor: MyColors.primaryColor,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
