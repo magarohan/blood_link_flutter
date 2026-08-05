@@ -1,25 +1,23 @@
-import 'dart:convert';
-
+// REFACTORED TO FIRESTORE
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/blood_model.dart';
+import 'package:blood_link/data/models/request_model.dart';
 import 'package:blood_link/presentation/widgets/custom_text_field.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-
-import '../../config/app_config.dart';
 
 const List<String> rhFactors = ['+', '-'];
 const List<String> bloodTypes = ['A', 'B', 'AB', 'O'];
 
 class AddRequestPage extends StatefulWidget {
-  final AppConfig config;
-
-  const AddRequestPage({super.key, required this.config});
+  const AddRequestPage({super.key});
 
   @override
   AddRequestState createState() => AddRequestState();
 }
 
 class AddRequestState extends State<AddRequestPage> {
+  final FirestoreService _firestoreService = FirestoreService();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
 
@@ -51,8 +49,6 @@ class AddRequestState extends State<AddRequestPage> {
   }
 
   Future<void> _addRequest() async {
-    final String url = '${widget.config.apiBaseUrl}/api/requests';
-
     if (_selectedBloodType == null || _selectedRhFactor == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select Blood Type and Rh Factor')),
@@ -60,43 +56,36 @@ class AddRequestState extends State<AddRequestPage> {
       return;
     }
 
-    final Map<String, dynamic> requestData = {
-      "name": _nameController.text.trim(),
-      "location": _locationController.text.trim(),
-      "bloodType": _selectedBloodType,
-      "rhFactor": _selectedRhFactor,
-      "components": {
-        "wholeBlood": _parseComponentSelection(_selectedWholeBlood),
-        "redBloodCells": _parseComponentSelection(_selectedRedBloodCells),
-        "whiteBloodCells": _parseComponentSelection(_selectedWhiteBloodCells),
-        "platelets": _parseComponentSelection(_selectedPlatelets),
-        "plasma": _parseComponentSelection(_selectedPlasma),
-        "cryoprecipitate": _parseComponentSelection(_selectedCryoprecipitate),
-      }
-    };
+    final Request newRequest = Request(
+      name: _nameController.text.trim(),
+      location: _locationController.text.trim(),
+      bloodType: _selectedBloodType!,
+      rhFactor: _selectedRhFactor!,
+      components: BloodComponents(
+        wholeBlood: _parseComponentSelection(_selectedWholeBlood),
+        redBloodCells: _parseComponentSelection(_selectedRedBloodCells),
+        whiteBloodCells: _parseComponentSelection(_selectedWhiteBloodCells),
+        platelets: _parseComponentSelection(_selectedPlatelets),
+        plasma: _parseComponentSelection(_selectedPlasma),
+        cryoprecipitate: _parseComponentSelection(_selectedCryoprecipitate),
+      ),
+      createdAt: DateTime.now(),
+    );
 
     try {
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(requestData),
-      );
-
-      if (response.statusCode == 201) {
+      await _firestoreService.saveRequest(newRequest);
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Request Added Successfully!')),
         );
         Navigator.pop(context, true);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text('Failed to Add Request: ${response.statusCode}')),
-        );
       }
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error Adding Request: $error')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error Adding Request: $error')),
+        );
+      }
     }
   }
 
@@ -149,7 +138,7 @@ class AddRequestState extends State<AddRequestPage> {
 
               // Blood Type Dropdown
               DropdownButtonFormField<String>(
-                initialValue: _selectedBloodType,
+                value: _selectedBloodType,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedBloodType = newValue;
@@ -168,7 +157,7 @@ class AddRequestState extends State<AddRequestPage> {
 
               // Rh Factor Dropdown
               DropdownButtonFormField<String>(
-                initialValue: _selectedRhFactor,
+                value: _selectedRhFactor,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedRhFactor = newValue;
@@ -187,7 +176,7 @@ class AddRequestState extends State<AddRequestPage> {
 
               // Components Dropdowns (Select units)
               DropdownButtonFormField<String>(
-                initialValue: _selectedWholeBlood,
+                value: _selectedWholeBlood,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedWholeBlood = newValue;
@@ -202,7 +191,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Whole Blood'),
               ),
               DropdownButtonFormField<String>(
-                initialValue: _selectedRedBloodCells,
+                value: _selectedRedBloodCells,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedRedBloodCells = newValue;
@@ -217,7 +206,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Red Blood Cells'),
               ),
               DropdownButtonFormField<String>(
-                initialValue: _selectedWhiteBloodCells,
+                value: _selectedWhiteBloodCells,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedWhiteBloodCells = newValue;
@@ -233,7 +222,7 @@ class AddRequestState extends State<AddRequestPage> {
                     const InputDecoration(labelText: 'White Blood Cells'),
               ),
               DropdownButtonFormField<String>(
-                initialValue: _selectedPlatelets,
+                value: _selectedPlatelets,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedPlatelets = newValue;
@@ -248,7 +237,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Platelets'),
               ),
               DropdownButtonFormField<String>(
-                initialValue: _selectedPlasma,
+                value: _selectedPlasma,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedPlasma = newValue;
@@ -263,7 +252,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Plasma'),
               ),
               DropdownButtonFormField<String>(
-                initialValue: _selectedCryoprecipitate,
+                value: _selectedCryoprecipitate,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedCryoprecipitate = newValue;

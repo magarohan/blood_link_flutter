@@ -1,64 +1,20 @@
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/hospital_blood_model.dart';
 import 'package:blood_link/presentation/screens/auth/login.dart';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
-import 'inventory/update_hospital_inventory.dart';
+import 'package:blood_link/presentation/screens/inventory/update_hospital_inventory.dart';
 import 'package:blood_link/themes/colors.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminHome extends StatefulWidget {
-  final String apiBaseUrl;
-
-  const AdminHome({super.key, required this.apiBaseUrl});
+  const AdminHome({super.key});
 
   @override
   State<AdminHome> createState() => _AdminHomeState();
 }
 
 class _AdminHomeState extends State<AdminHome> {
-  List<Map<String, dynamic>> bloodInventory = [];
-  bool isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    fetchBloodInventory();
-  }
-
-  Future<void> fetchBloodInventory() async {
-    final String url = '${widget.apiBaseUrl}/api/hospitalBloods/';
-
-    try {
-      final response = await http.get(Uri.parse(url));
-
-      if (response.statusCode == 200) {
-        List<dynamic> data = json.decode(response.body);
-        setState(() {
-          bloodInventory = data.map((item) {
-            return {
-              'type': '${item['bloodType']}${item['rhFactor']}',
-              'bloodType': item['bloodType'],
-              'rhFactor': item['rhFactor'],
-              'wholeBlood': '${item['components']['wholeBlood']} Pints',
-              'rbc': '${item['components']['redBloodCells']} ml',
-              'wbc': '${item['components']['whiteBloodCells']} ml',
-              'platelets': '${item['components']['platelets']} ml',
-              'plasma': '${item['components']['plasma']} ml',
-              'cryo': '${item['components']['cryoprecipitate']} ml',
-            };
-          }).toList();
-          isLoading = false;
-        });
-      } else {
-        throw Exception('Failed to load blood inventory');
-      }
-    } catch (error) {
-      print('Error fetching blood inventory: $error');
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
+  final FirestoreService _firestoreService = FirestoreService();
 
   Future<void> _logout() async {
     final prefs = await SharedPreferences.getInstance();
@@ -88,11 +44,11 @@ class _AdminHomeState extends State<AdminHome> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildFeatureCard(
-                    context, Icons.people, "Staffs", '/StaffManagementPage'),
+                    context, Icons.people, "Staffs", '/staffManagementPage'),
                 _buildFeatureCard(
-                    context, Icons.person, "Donors", '/DonorManagementPage'),
+                    context, Icons.person, "Donors", '/donorManagementPage'),
                 _buildFeatureCard(
-                    context, Icons.doorbell, "Requests", '/BloodRequestsPage'),
+                    context, Icons.doorbell, "Requests", '/bloodRequestsPage'),
               ],
             ),
           ],
@@ -104,23 +60,32 @@ class _AdminHomeState extends State<AdminHome> {
         ),
         toolbarHeight: 150, // Increases the AppBar height
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 10),
-            Text(
-              "Blood Inventory",
-              style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: MyColors.primaryColor),
-            ),
-            const SizedBox(height: 10),
-            isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : bloodInventory.isEmpty
+      body: StreamBuilder<List<HospitalBlood>>(
+        stream: _firestoreService.streamAllHospitalBlood(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+          final bloodInventory = snapshot.data ?? [];
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                Text(
+                  "Blood Inventory",
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: MyColors.primaryColor),
+                ),
+                const SizedBox(height: 10),
+                bloodInventory.isEmpty
                     ? const Center(child: Text('No blood inventory available'))
                     : ListView.builder(
                         shrinkWrap: true,
@@ -130,8 +95,10 @@ class _AdminHomeState extends State<AdminHome> {
                           return _buildInventoryCard(bloodInventory[index]);
                         },
                       ),
-          ],
-        ),
+              ],
+            ),
+          );
+        },
       ),
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: MyColors.primaryColor,
@@ -139,7 +106,7 @@ class _AdminHomeState extends State<AdminHome> {
         currentIndex: 0,
         onTap: (index) {
           if (index == 1) {
-            Navigator.pushNamed(context, '/BloodBankList');
+            Navigator.pushNamed(context, '/bloodBankList');
           } else if (index == 2) {
             _logout();
           }
@@ -153,7 +120,7 @@ class _AdminHomeState extends State<AdminHome> {
     );
   }
 
-  Widget _buildInventoryCard(Map<String, dynamic> bloodType) {
+  Widget _buildInventoryCard(HospitalBlood hospitalBlood) {
     return Container(
       padding: const EdgeInsets.all(16.0),
       margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -174,30 +141,29 @@ class _AdminHomeState extends State<AdminHome> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            bloodType['type'] ?? 'N/A',
+            '${hospitalBlood.bloodType}${hospitalBlood.rhFactor}',
             style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: MyColors.primaryColor),
           ),
           const SizedBox(height: 10),
-          Text('Whole blood: ${bloodType['wholeBlood']}'),
-          Text('RBC: ${bloodType['rbc']}'),
-          Text('WBC: ${bloodType['wbc']}'),
-          Text('Platelets: ${bloodType['platelets']}'),
-          Text('Plasma: ${bloodType['plasma']}'),
-          Text('Cryoprecipitate: ${bloodType['cryo']}'),
+          Text('Whole blood: ${hospitalBlood.components.wholeBlood} Pints'),
+          Text('RBC: ${hospitalBlood.components.redBloodCells} ml'),
+          Text('WBC: ${hospitalBlood.components.whiteBloodCells} ml'),
+          Text('Platelets: ${hospitalBlood.components.platelets} ml'),
+          Text('Plasma: ${hospitalBlood.components.plasma} ml'),
+          Text(
+              'Cryoprecipitate: ${hospitalBlood.components.cryoprecipitate} ml'),
           const SizedBox(height: 10),
           ElevatedButton(
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (context) => UpdateHospitalInventory(
-                        bloodType: bloodType, apiBaseUrl: widget.apiBaseUrl)),
-              ).then((_) {
-                fetchBloodInventory();
-              });
+                    builder: (context) =>
+                        UpdateHospitalInventory(hospitalBlood: hospitalBlood)),
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: MyColors.primaryColor,
@@ -215,8 +181,7 @@ class _AdminHomeState extends State<AdminHome> {
       BuildContext context, IconData icon, String title, String route) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(context, route,
-            arguments: {'apiBaseUrl': widget.apiBaseUrl});
+        Navigator.pushNamed(context, route);
       },
       child: Container(
         width: 110,

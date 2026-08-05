@@ -23,16 +23,19 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['id'],
-      name: json['full_name'],
-      email: json['email'],
-      phoneNumber: json['phone_number'],
+      id: json['id'] ?? '',
+      name: json['full_name'] ?? '',
+      email: json['email'] ?? '',
+      phoneNumber: json['phone_number'] ?? '',
       bloodType: json['blood_type'],
       rhFactor: json['rh_factor'],
-      location: json['location'],
-      userType: UserType.values.firstWhere(
-        (e) => e.name == json['user_type'],
-      ),
+      location: json['location'] ?? '',
+      userType: json['user_type'] != null
+          ? UserType.values.firstWhere(
+              (e) => e.name == json['user_type'],
+              orElse: () => UserType.donor,
+            )
+          : null,
     );
   }
 
@@ -47,5 +50,27 @@ class UserModel {
       'location': location,
       'user_type': userType?.name,
     };
+  }
+
+  UserModel copyWith({
+    String? id,
+    String? name,
+    String? email,
+    String? phoneNumber,
+    String? location,
+    String? bloodType,
+    String? rhFactor,
+    UserType? userType,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      location: location ?? this.location,
+      bloodType: bloodType ?? this.bloodType,
+      rhFactor: rhFactor ?? this.rhFactor,
+      userType: userType ?? this.userType,
+    );
   }
 }

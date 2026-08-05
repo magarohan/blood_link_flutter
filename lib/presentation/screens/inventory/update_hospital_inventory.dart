@@ -1,76 +1,42 @@
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/hospital_blood_model.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 class UpdateHospitalInventory extends StatefulWidget {
-  final Map<String, dynamic> bloodType;
-  final String apiBaseUrl;
+  final HospitalBlood hospitalBlood;
 
-  const UpdateHospitalInventory(
-      {super.key, required this.bloodType, required this.apiBaseUrl});
+  const UpdateHospitalInventory({super.key, required this.hospitalBlood});
 
   @override
-  State<UpdateHospitalInventory> createState() => _UpdateBloodInventoryState();
+  State<UpdateHospitalInventory> createState() => _UpdateHospitalInventoryState();
 }
 
-class _UpdateBloodInventoryState extends State<UpdateHospitalInventory> {
-  late Map<String, dynamic> updatedValues;
-  final Map<String, String> _units = {
-    'wholeBlood': 'Pints',
-    'rbc': 'ml',
-    'wbc': 'ml',
-    'platelets': 'ml',
-    'plasma': 'ml',
-    'cryo': 'ml',
-  };
+class _UpdateHospitalInventoryState extends State<UpdateHospitalInventory> {
+  final FirestoreService _firestoreService = FirestoreService();
+  late HospitalBlood _currentBlood;
 
   @override
   void initState() {
     super.initState();
-    updatedValues = Map<String, dynamic>.from(widget.bloodType);
+    _currentBlood = widget.hospitalBlood;
   }
 
-  int _parseValue(dynamic value) {
-    return int.tryParse(value.toString().replaceAll(RegExp(r'[^\d]'), '')) ?? 0;
-  }
-
-  Future<void> updateBloodInventory() async {
-    String url = '${widget.apiBaseUrl}/api/hospitalBloods/updateBlood';
-
-    String bloodType = widget.bloodType['bloodType'];
-    String rhFactor = widget.bloodType['rhFactor'];
-
-    print("Updating: Blood Type: $bloodType, Rh Factor: $rhFactor");
-
-    final Map<String, dynamic> data = {
-      "bloodType": bloodType,
-      "rhFactor": rhFactor,
-      "components": {
-        "wholeBlood": _parseValue(updatedValues['wholeBlood']),
-        "redBloodCells": _parseValue(updatedValues['rbc']),
-        "whiteBloodCells": _parseValue(updatedValues['wbc']),
-        "platelets": _parseValue(updatedValues['platelets']),
-        "plasma": _parseValue(updatedValues['plasma']),
-        "cryoprecipitate": _parseValue(updatedValues['cryo']),
-      }
-    };
-
+  Future<void> _updateInventory() async {
     try {
-      final response = await http.patch(
-        Uri.parse(url),
-        headers: {"Content-Type": "application/json"},
-        body: json.encode(data),
-      );
-
-      if (response.statusCode == 200) {
-        print("✅ Blood inventory updated successfully!");
-        Navigator.pop(context, updatedValues);
-      } else {
-        print("❌ Failed to update: ${response.body}");
+      await _firestoreService.saveHospitalBlood(_currentBlood);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✅ Inventory updated successfully!')),
+        );
+        Navigator.pop(context);
       }
     } catch (error) {
-      print("❌ Error: $error");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Error: $error')),
+        );
+      }
     }
   }
 
@@ -79,42 +45,100 @@ class _UpdateBloodInventoryState extends State<UpdateHospitalInventory> {
     return Scaffold(
       backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-          title: Text('Update ${widget.bloodType['type']}, ',
-              style: const TextStyle(color: Colors.white)),
-          backgroundColor: MyColors.primaryColor),
-      body: Column(
+        title: Text('Update ${_currentBlood.bloodType}${_currentBlood.rhFactor}',
+            style: const TextStyle(color: Colors.white)),
+        backgroundColor: MyColors.primaryColor,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            _buildComponentRow('Whole Blood', _currentBlood.components.wholeBlood, (val) {
+              setState(() {
+                _currentBlood = _currentBlood.copyWith(
+                  components: _currentBlood.components.copyWith(wholeBlood: val),
+                );
+              });
+            }),
+            _buildComponentRow('Red Blood Cells', _currentBlood.components.redBloodCells, (val) {
+              setState(() {
+                _currentBlood = _currentBlood.copyWith(
+                  components: _currentBlood.components.copyWith(redBloodCells: val),
+                );
+              });
+            }),
+            _buildComponentRow('White Blood Cells', _currentBlood.components.whiteBloodCells, (val) {
+              setState(() {
+                _currentBlood = _currentBlood.copyWith(
+                  components: _currentBlood.components.copyWith(whiteBloodCells: val),
+                );
+              });
+            }),
+            _buildComponentRow('Platelets', _currentBlood.components.platelets, (val) {
+              setState(() {
+                _currentBlood = _currentBlood.copyWith(
+                  components: _currentBlood.components.copyWith(platelets: val),
+                );
+              });
+            }),
+            _buildComponentRow('Plasma', _currentBlood.components.plasma, (val) {
+              setState(() {
+                _currentBlood = _currentBlood.copyWith(
+                  components: _currentBlood.components.copyWith(plasma: val),
+                );
+              });
+            }),
+            _buildComponentRow('Cryoprecipitate', _currentBlood.components.cryoprecipitate, (val) {
+              setState(() {
+                _currentBlood = _currentBlood.copyWith(
+                  components: _currentBlood.components.copyWith(cryoprecipitate: val),
+                );
+              });
+            }),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: _updateInventory,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyColors.primaryColor,
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+              ),
+              child: const Text(
+                "Save Changes",
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildComponentRow(String label, int value, Function(int) onChanged) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (String key in [
-            'wholeBlood',
-            'rbc',
-            'wbc',
-            'platelets',
-            'plasma',
-            'cryo'
-          ])
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(key.toUpperCase()),
-                IconButton(
-                    onPressed: () => setState(() => updatedValues[key] =
-                        '${_parseValue(updatedValues[key]) - 1} ${_units[key]}'),
-                    icon: const Icon(Icons.remove)),
-                Text('${updatedValues[key]}'),
-                IconButton(
-                    onPressed: () => setState(() => updatedValues[key] =
-                        '${_parseValue(updatedValues[key]) + 1} ${_units[key]}'),
-                    icon: const Icon(Icons.add)),
-              ],
-            ),
-          ElevatedButton(
-            onPressed: updateBloodInventory,
-            style: ElevatedButton.styleFrom(
-                backgroundColor: MyColors.primaryColor),
-            child: const Text(
-              "Save Changes",
-              style: TextStyle(color: Colors.white),
-            ),
+          Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => onChanged(value > 0 ? value - 1 : 0),
+                icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+              ),
+              SizedBox(
+                width: 50,
+                child: Text(
+                  '$value',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                onPressed: () => onChanged(value + 1),
+                icon: const Icon(Icons.add_circle_outline, color: Colors.green),
+              ),
+            ],
           ),
         ],
       ),

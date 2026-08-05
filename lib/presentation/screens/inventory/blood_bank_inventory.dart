@@ -1,189 +1,137 @@
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/blood_model.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart'
-    as http;
-import 'dart:convert';
 import 'package:pie_chart/pie_chart.dart';
 
-class BloodBank
-    extends StatefulWidget {
-  final String
-      bloodBankId;
-  final String
-      apiBaseUrl;
+class BloodBankInventoryScreen extends StatefulWidget {
+  final String bloodBankId;
 
-  const BloodBank(
-      {super.key,
-      required this.bloodBankId,
-      required this.apiBaseUrl});
+  const BloodBankInventoryScreen({super.key, required this.bloodBankId});
 
   @override
-  State<BloodBank> createState() =>
-      _BloodBankState();
+  State<BloodBankInventoryScreen> createState() => _BloodBankInventoryScreenState();
 }
 
-class _BloodBankState
-    extends State<BloodBank> {
-  List<Map<String, dynamic>>
-      bloodInventory =
-      [];
-  bool
-      isLoading =
-      true;
-
-  @override
-  void
-      initState() {
-    super.initState();
-    fetchBloodInventory();
-  }
-
-  // Fetch blood inventory of a specific blood bank
-  Future<void>
-      fetchBloodInventory() async {
-    String
-        url =
-        '${widget.apiBaseUrl}/api/bloods/bank/${widget.bloodBankId}';
-
-    try {
-      final response = await http.get(Uri.parse(url));
-
-      if (response.statusCode == 200) {
-        List<dynamic> data = json.decode(response.body);
-        setState(() {
-          bloodInventory = data.map((item) {
-            return {
-              'type': '${item['bloodType']}${item['rhFactor']}',
-              'bloodType': item['bloodType'],
-              'rhFactor': item['rhFactor'],
-              'wholeBlood': '${item['components']['wholeBlood']} Pints',
-              'rbc': '${item['components']['redBloodCells']} ml',
-              'wbc': '${item['components']['whiteBloodCells']} ml',
-              'platelets': '${item['components']['platelets']} ml',
-              'plasma': '${item['components']['plasma']} ml',
-              'cryo': '${item['components']['cryoprecipitate']} ml',
-            };
-          }).toList();
-          isLoading = false;
-        });
-      } else {
-        throw Exception('Failed to load blood inventory');
-      }
-    } catch (error) {
-      print('Error fetching blood inventory: $error');
-      setState(() {
-        isLoading = false;
-        bloodInventory = [];
-      });
-    }
-  }
+class _BloodBankInventoryScreenState extends State<BloodBankInventoryScreen> {
+  final FirestoreService _firestoreService = FirestoreService();
 
   // Function to generate pie chart data
-  Map<String, double>
-      getPieChartData() {
-    Map<String, double>
-        dataMap =
-        {};
-    for (var item
-        in bloodInventory) {
-      String type = item['type'];
-      double quantity = double.tryParse(item['wholeBlood'].toString().split(' ')[0]) ?? 0.0;
-      dataMap[type] = quantity;
+  Map<String, double> getPieChartData(List<Blood> inventory) {
+    Map<String, double> dataMap = {};
+    for (var item in inventory) {
+      String type = '${item.bloodType}${item.rhFactor}';
+      double quantity = item.components.wholeBlood.toDouble();
+      if (quantity > 0) {
+        dataMap[type] = quantity;
+      }
     }
-    return dataMap;
+    return dataMap.isEmpty ? {'No Data': 0} : dataMap;
   }
 
   @override
-  Widget
-      build(BuildContext context) {
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
         title: const Text('Blood Inventory', style: TextStyle(color: Colors.white)),
         backgroundColor: MyColors.primaryColor,
       ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : bloodInventory.isEmpty
-              ? const Center(child: Text('No blood inventory available'))
-              : SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 20),
-                      // Pie Chart
-                      PieChart(
-                        dataMap: getPieChartData(),
-                        chartRadius: MediaQuery.of(context).size.width / 2.5,
-                        colorList: const [
-                          Colors.red,
-                          Colors.blue,
-                          Colors.green,
-                          Colors.orange,
-                          Colors.purple,
-                          Colors.yellow,
-                          Colors.teal,
-                          Colors.pink,
-                        ],
-                        legendOptions: const LegendOptions(
-                          showLegendsInRow: false,
-                          legendPosition: LegendPosition.right,
-                        ),
-                        chartValuesOptions: const ChartValuesOptions(
-                          showChartValuesInPercentage: true,
-                          showChartValuesOutside: true,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      // Blood Inventory List
-                      ListView.builder(
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.all(10),
-                        itemCount: bloodInventory.length,
-                        itemBuilder: (context, index) {
-                          var bloodType = bloodInventory[index];
-                          return Container(
-                            padding: const EdgeInsets.all(16.0),
-                            margin: const EdgeInsets.symmetric(vertical: 8.0),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.red),
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withAlpha(51),
-                                  spreadRadius: 2,
-                                  blurRadius: 5,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  bloodType['type'] ?? 'N/A',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text('Whole Blood: ${bloodType['wholeBlood']}'),
-                                Text('RBC: ${bloodType['rbc']}'),
-                                Text('WBC: ${bloodType['wbc']}'),
-                                Text('Platelets: ${bloodType['platelets']}'),
-                                Text('Plasma: ${bloodType['plasma']}'),
-                                Text('Cryoprecipitate: ${bloodType['cryo']}'),
-                                const SizedBox(height: 10),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+      body: StreamBuilder<List<Blood>>(
+        stream: _firestoreService.streamBloodByBank(widget.bloodBankId),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+          final inventory = snapshot.data ?? [];
+          if (inventory.isEmpty) {
+            return const Center(child: Text('No blood inventory available'));
+          }
+
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 20),
+                // Pie Chart
+                PieChart(
+                  dataMap: getPieChartData(inventory),
+                  chartRadius: MediaQuery.of(context).size.width / 2.5,
+                  colorList: const [
+                    Colors.red,
+                    Colors.blue,
+                    Colors.green,
+                    Colors.orange,
+                    Colors.purple,
+                    Colors.yellow,
+                    Colors.teal,
+                    Colors.pink,
+                  ],
+                  legendOptions: const LegendOptions(
+                    showLegendsInRow: false,
+                    legendPosition: LegendPosition.right,
+                  ),
+                  chartValuesOptions: const ChartValuesOptions(
+                    showChartValuesInPercentage: true,
+                    showChartValuesOutside: true,
                   ),
                 ),
+                const SizedBox(height: 20),
+                // Blood Inventory List
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(10),
+                  itemCount: inventory.length,
+                  itemBuilder: (context, index) {
+                    final blood = inventory[index];
+                    return Container(
+                      padding: const EdgeInsets.all(16.0),
+                      margin: const EdgeInsets.symmetric(vertical: 8.0),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.red),
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withAlpha(51),
+                            spreadRadius: 2,
+                            blurRadius: 5,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${blood.bloodType}${blood.rhFactor}',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text('Whole Blood: ${blood.components.wholeBlood} Pints'),
+                          Text('RBC: ${blood.components.redBloodCells} ml'),
+                          Text('WBC: ${blood.components.whiteBloodCells} ml'),
+                          Text('Platelets: ${blood.components.platelets} ml'),
+                          Text('Plasma: ${blood.components.plasma} ml'),
+                          Text('Cryoprecipitate: ${blood.components.cryoprecipitate} ml'),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

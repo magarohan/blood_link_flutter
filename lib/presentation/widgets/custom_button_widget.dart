@@ -33,7 +33,7 @@ class CustomButton extends StatelessWidget {
             style: TextStyle(
                 color: isFilled ? Colors.white : MyColors.primaryColor,
                 fontSize: 16,
-                fontWeight: FontWeight(600)),
+                fontWeight: const FontWeight(600)),
           ),
         ),
       ),

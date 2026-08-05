@@ -30,7 +30,7 @@ class DonorManagementPageState extends State<DonorManagementPage> {
     try {
       final fetchedDonors = await repository.fetchDonors();
       setState(() {
-        donors = fetchedDonors ?? [];
+        donors = fetchedDonors;
         isLoading = false;
       });
     } catch (e) {
@@ -68,7 +68,7 @@ class DonorManagementPageState extends State<DonorManagementPage> {
                 ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.pushNamed(context, '/Signup').then((value) {
+          Navigator.pushNamed(context, '/signup').then((value) {
             _fetchDonors();
           });
         },

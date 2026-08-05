@@ -1,11 +1,9 @@
-import 'package:blood_link/config/app_config.dart';
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/request_model.dart';
+import 'package:blood_link/presentation/screens/auth/login.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'auth/login.dart';
-// import 'donation_page.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,13 +17,11 @@ class _HomeScreenState extends State<HomeScreen> {
   String? donorBloodType;
   String? donorRhFactor;
   bool isLoading = true;
-  List<Map<String, dynamic>> bloodRequests = [];
-  late Future<AppConfig> _configFuture;
+  final FirestoreService _firestoreService = FirestoreService();
 
   @override
   void initState() {
     super.initState();
-    _configFuture = AppConfig.loadFromAsset();
     _checkLoginStatus();
   }
 
@@ -56,9 +52,8 @@ class _HomeScreenState extends State<HomeScreen> {
         donorName = name;
         donorBloodType = bloodType;
         donorRhFactor = rhFactor;
+        isLoading = false;
       });
-      final config = await _configFuture;
-      _fetchMatchingBloodRequests(config.apiBaseUrl, bloodType, rhFactor);
     } else {
       setState(() {
         isLoading = false;
@@ -67,49 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
         const SnackBar(
             content: Text('No donor info found. Please log in again.')),
       );
-    }
-  }
-
-  Future<void> _fetchMatchingBloodRequests(
-      String apiBaseUrl, String bloodType, String rhFactor) async {
-    final url = Uri.parse(
-        '$apiBaseUrl/api/requests/search?bloodType=$bloodType&rhFactor=$rhFactor');
-
-    try {
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data is List) {
-          setState(() {
-            bloodRequests = List<Map<String, dynamic>>.from(data);
-            isLoading = false;
-          });
-        } else {
-          setState(() {
-            isLoading = false;
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No matching blood requests found.')),
-          );
-        }
-      } else {
-        setState(() {
-          isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No matching blood requests found.')),
-        );
-      }
-    } catch (error) {
-      setState(() {
-        isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('An error occurred while fetching requests.')),
-      );
-      print(error);
     }
   }
 
@@ -149,31 +101,48 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: bloodRequests.isEmpty
-          ? const Center(child: Text('No matching blood requests found.'))
-          : ListView.builder(
-              itemCount: bloodRequests.length,
-              itemBuilder: (context, index) {
-                final request = bloodRequests[index];
-                return Card(
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  elevation: 2,
-                  child: ListTile(
-                    title: Text('Requested by: ${request['name']}'),
-                    subtitle: Text('Location: ${request['location']}'),
-                    trailing: Text(
-                      '${request['bloodType']} ${request['rhFactor']}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: MyColors.primaryColor,
+      body: (donorBloodType != null && donorRhFactor != null)
+          ? StreamBuilder<List<Request>>(
+              stream: _firestoreService.streamRequestsByCriteria(
+                  donorBloodType!, donorRhFactor!),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+                final requests = snapshot.data ?? [];
+                if (requests.isEmpty) {
+                  return const Center(
+                      child: Text('No matching blood requests found.'));
+                }
+                return ListView.builder(
+                  itemCount: requests.length,
+                  itemBuilder: (context, index) {
+                    final request = requests[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 16),
+                      elevation: 2,
+                      child: ListTile(
+                        title: Text('Requested by: ${request.name}'),
+                        subtitle: Text('Location: ${request.location}'),
+                        trailing: Text(
+                          '${request.bloodType} ${request.rhFactor}',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: MyColors.primaryColor,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 );
               },
-            ),
+            )
+          : const Center(child: Text('Please update your profile info.')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           // Navigator.push(
@@ -192,9 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: 0,
         onTap: (index) {
           if (index == 1) {
-            Navigator.pushNamed(context, '/BloodBankList');
+            Navigator.pushNamed(context, '/bloodBankList');
           } else if (index == 2) {
-            Navigator.pushNamed(context, '/Profile');
+            Navigator.pushNamed(context, '/profile');
           }
         },
         items: const [

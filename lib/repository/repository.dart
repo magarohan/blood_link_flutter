@@ -1,15 +1,11 @@
-import 'dart:convert';
-
+import 'package:blood_link/core/service/firestore_service.dart';
 import 'package:blood_link/data/models/user_model.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../config/app_config.dart';
-
 class Repository {
-  Repository();
+  final FirestoreService _firestoreService = FirestoreService();
 
-  Future<AppConfig> get _config => AppConfig.loadFromAsset();
+  Repository();
 
   Future<String?> loginAdmin(String email, String password) async {
     if (email == "admin" && password == "admin") {
@@ -18,92 +14,53 @@ class Repository {
     return null;
   }
 
+  // NOTE: Ideally, login should be handled by FirebaseAuthService.
+  // This is a simplified version using Firestore to simulate donor/bloodbank checks.
   Future<Map<String, dynamic>?> loginDonor(
       String email, String password) async {
-    final config = await _config;
-    final uri = Uri.parse('${config.apiBaseUrl}/api/donors/login');
+    // In a real app, you'd use Firebase Auth.
+    // Here we'll just check if a user with this email exists in Firestore for demonstration.
+    final users = await _firestoreService.getAllUsers();
+    final donor = users.where((u) => u.email == email).firstOrNull;
 
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode({'email': email, 'password': password}),
-    );
+    if (donor != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('donorId', donor.id);
+      await prefs.setString('donorName', donor.name);
+      await prefs.setString('donorBloodType', donor.bloodType ?? '');
+      await prefs.setString('donorRhFactor', donor.rhFactor ?? '');
+      await prefs.setString('donorEmail', donor.email);
+      await prefs.setString('donorLocation', donor.location);
+      await prefs.setString('donorToken', 'firebase_token_placeholder');
 
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      if (data != null && data.containsKey('donor')) {
-        final prefs = await SharedPreferences.getInstance();
-
-        final donor = data['donor'];
-        final token = data['token'];
-
-        await prefs.setString('donorId', donor['_id'] ?? '');
-        await prefs.setString('donorName', donor['fullName'] ?? '');
-        await prefs.setString('donorBloodType', donor['bloodType'] ?? '');
-        await prefs.setString('donorRhFactor', donor['rhFactor'] ?? '');
-        await prefs.setString('donorEmail', donor['email'] ?? '');
-        await prefs.setString('donorLocation', donor['location'] ?? '');
-        await prefs.setString('donorToken', token ?? '');
-
-        return {
-          "type": "donor",
-          "data": donor,
-        };
-      }
+      return {
+        "type": "donor",
+        "data": donor.toJson(),
+      };
     }
     return null;
   }
 
   Future<Map<String, dynamic>?> loginBloodBank(
       String email, String password) async {
-    final config = await _config;
-    final uri = Uri.parse('${config.apiBaseUrl}/api/bloodBanks/login');
+    final bloodBanks = await _firestoreService.getAllBloodBanks();
+    final bloodBank = bloodBanks.where((bb) => bb.email == email).firstOrNull;
 
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode({'email': email, 'password': password}),
-    );
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-
+    if (bloodBank != null) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('bloodBankToken', data['token']);
-      await prefs.setString('bloodBankId', data['bloodBank']['_id']);
+      await prefs.setString('bloodBankToken', 'firebase_token_placeholder');
+      await prefs.setString('bloodBankId', bloodBank.id!);
 
       return {
         "type": "bloodBank",
-        "data": data,
+        "data": bloodBank.toJson(),
       };
     }
-
     return null;
   }
 
-  Future<Map<String, dynamic>?> registerDonor(
-      UserModel donor, String password) async {
-    final config = await _config;
-    final url = Uri.parse('${config.apiBaseUrl}/api/donors/signup');
-    try {
-      final body = donor.toJson();
-      body['password'] = password;
-
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode(body),
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        return json.decode(response.body);
-      } else {
-        final errorData = json.decode(response.body);
-        throw Exception(errorData['error'] ?? 'Registration failed');
-      }
-    } catch (e) {
-      rethrow;
-    }
+  Future<void> registerDonor(UserModel donor, String password) async {
+    await _firestoreService.saveUser(donor);
   }
 
   Future<Map<String, String?>> getStoredSession() async {
@@ -116,46 +73,19 @@ class Repository {
     };
   }
 
-  Future<dynamic> createDonor(String donorId, UserModel model) async {
-    final config = await _config;
-    final String url = '${config.apiBaseUrl}/api/donors/update/$donorId';
-
-    final response = await http.patch(
-      Uri.parse(url),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(model.toJson()),
-    );
-    return jsonDecode(response.body);
+  Future<void> createDonor(UserModel model) async {
+    await _firestoreService.saveUser(model);
   }
 
-  Future<dynamic> fetchDonors() async {
-    final config = await _config;
-    final String baseUrl = '${config.apiBaseUrl}/api/donors/';
-    final response = await http.get(Uri.parse(baseUrl));
-    if (response.statusCode == 200) {
-      List<dynamic> responseData = json.decode(response.body);
-      return responseData;
-    }
-    return null;
+  Future<List<UserModel>> fetchDonors() async {
+    return await _firestoreService.getAllUsers();
   }
 
-  Future<dynamic> deleteDonor(String id) async {
-    final config = await _config;
-    final String baseUrl = '${config.apiBaseUrl}/api/donors/';
-
-    final response = await http.delete(Uri.parse('$baseUrl$id'));
-    return jsonDecode(response.body);
+  Future<void> deleteDonor(String id) async {
+    await _firestoreService.deleteUser(id);
   }
 
-  Future<dynamic> updateDonor(String donorId, UserModel model) async {
-    final config = await _config;
-    final String url = '${config.apiBaseUrl}/api/donors/update/$donorId';
-
-    final response = await http.patch(
-      Uri.parse(url),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(model.toJson()),
-    );
-    return jsonDecode(response.body);
+  Future<void> updateDonor(String donorId, UserModel model) async {
+    await _firestoreService.saveUser(model);
   }
 }

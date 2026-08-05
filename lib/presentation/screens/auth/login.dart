@@ -4,9 +4,9 @@ import 'package:blood_link/bloc/auth/main_state.dart';
 import 'package:blood_link/core/constants/enums.dart';
 import 'package:blood_link/core/constants/icons.dart';
 import 'package:blood_link/presentation/screens/admin_home.dart';
+import 'package:blood_link/presentation/screens/auth/signup.dart';
 import 'package:blood_link/presentation/screens/blood_bank.dart';
 import 'package:blood_link/presentation/screens/home.dart';
-import 'package:blood_link/presentation/widgets/custom_background_widget.dart';
 import 'package:blood_link/presentation/widgets/custom_button_widget.dart';
 import 'package:blood_link/presentation/widgets/custom_dropdown_widget.dart';
 import 'package:blood_link/presentation/widgets/custom_text_field.dart';
@@ -67,8 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (userType == 'admin') {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-            builder: (context) => AdminHome(apiBaseUrl: config.apiBaseUrl)),
+        MaterialPageRoute(builder: (context) => const AdminHome()),
       );
     } else if (userType == 'donor') {
       Navigator.pushReplacement(
@@ -80,9 +79,8 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => BloodBank(
+          builder: (context) => BloodBankDashboard(
             bloodBankId: prefs.getString('bloodBankId') ?? '',
-            apiBaseUrl: config.apiBaseUrl,
           ),
         ),
       );
@@ -109,12 +107,11 @@ class _LoginScreenState extends State<LoginScreen> {
             );
           }
 
-          return CustomBackgroundWidget(
-            body: Scaffold(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              body: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 80),
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
                 child: Column(
                   spacing: 10,
                   children: [
@@ -191,7 +188,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     CustomButton(
                         title: "Create an account",
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SignupScreen(),
+                            ),
+                          );
+                        },
                         isFilled: false)
                   ],
                 ),

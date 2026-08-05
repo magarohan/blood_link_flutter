@@ -14,7 +14,6 @@
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
 
-        <!-- ✅ Google Maps API Key should be here -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyBZH9-h3UyxjOVGbrXgBF8P16u-cb-TNCQ" />

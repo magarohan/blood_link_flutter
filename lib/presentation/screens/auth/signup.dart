@@ -1,4 +1,5 @@
 import 'package:blood_link/config/app_config.dart';
+import 'package:blood_link/core/constants/enums.dart';
 import 'package:blood_link/data/models/user_model.dart';
 import 'package:blood_link/presentation/widgets/custom_text_field.dart';
 import 'package:blood_link/repository/repository.dart';
@@ -69,6 +70,7 @@ class SignupScreenState extends State<SignupScreen> {
         bloodType: bloodType,
         rhFactor: rhFactor,
         location: location,
+        userType: UserType.donor,
       );
 
       await _authRepository.registerDonor(donor, password);
@@ -220,7 +222,7 @@ class SignupScreenState extends State<SignupScreen> {
                       const Text("Already have an account? "),
                       GestureDetector(
                         onTap: () {
-                          Navigator.push(
+                          Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
                               builder: (context) => const LoginScreen(),

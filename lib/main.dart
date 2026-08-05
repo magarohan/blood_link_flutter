@@ -1,5 +1,4 @@
 import 'package:blood_link/bloc/auth/main_bloc.dart';
-import 'package:blood_link/config/app_config.dart';
 import 'package:blood_link/presentation/screens/add_request_page.dart';
 import 'package:blood_link/presentation/screens/admin/donor_management.dart';
 import 'package:blood_link/presentation/screens/admin/staff_managent.dart';
@@ -9,25 +8,32 @@ import 'package:blood_link/presentation/screens/auth/signup.dart';
 import 'package:blood_link/presentation/screens/blood_request_page.dart';
 import 'package:blood_link/presentation/screens/home.dart';
 import 'package:blood_link/presentation/screens/inventory/bloodbank_list.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
-  await Supabase.initialize(
-    url: dotenv.env['URL'] ?? '',
-    anonKey: dotenv.env['KEY'] ?? '',
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
   );
-  final config = await AppConfig.loadFromAsset();
-  runApp(MyApp(apiBaseUrl: config.apiBaseUrl));
+
+  // Initialize GoogleSignIn singleton for version 7.2.0
+  await GoogleSignIn.instance.initialize(
+    serverClientId:
+        '349191059716-j5pjih1pnhbmfgskrke2q1do20fr0c9f.apps.googleusercontent.com',
+  );
+
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  final String apiBaseUrl;
-  const MyApp({super.key, required this.apiBaseUrl});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +53,7 @@ class MyApp extends StatelessWidget {
           '/donorManagementPage': (context) => const DonorManagementPage(),
           '/bloodRequestsPage': (context) => const BloodRequestsPage(),
           '/bloodBankList': (context) => const BloodBankList(),
-          '/addRequestPage': (context) =>
-              AddRequestPage(config: AppConfig(apiBaseUrl: apiBaseUrl)),
+          '/addRequestPage': (context) => const AddRequestPage(),
           '/donorHome': (context) => const HomeScreen(),
           '/profile': (context) => const ProfilePage(),
         },

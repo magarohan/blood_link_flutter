@@ -1,21 +1,20 @@
+// CLEAN START
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/blood_model.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import '../../../config/app_config.dart';
 
 class UpdateBloodInventory extends StatefulWidget {
-  final Map<String, dynamic> bloodType;
+  final Blood blood;
 
-  const UpdateBloodInventory({super.key, required this.bloodType});
+  const UpdateBloodInventory({super.key, required this.blood});
 
   @override
   State<UpdateBloodInventory> createState() => _UpdateBloodInventoryState();
 }
 
 class _UpdateBloodInventoryState extends State<UpdateBloodInventory> {
-  late Map<String, dynamic> updatedValues;
-  late Future<AppConfig> _configFuture;
+  final FirestoreService _firestoreService = FirestoreService();
 
   late TextEditingController wholeBloodController;
   late TextEditingController rbcController;
@@ -27,21 +26,18 @@ class _UpdateBloodInventoryState extends State<UpdateBloodInventory> {
   @override
   void initState() {
     super.initState();
-    updatedValues = Map<String, dynamic>.from(widget.bloodType);
-    _configFuture = AppConfig.loadFromAsset();
-
     wholeBloodController =
-        TextEditingController(text: updatedValues['wholeBlood'].toString());
+        TextEditingController(text: widget.blood.components.wholeBlood.toString());
     rbcController =
-        TextEditingController(text: updatedValues['rbc'].toString());
+        TextEditingController(text: widget.blood.components.redBloodCells.toString());
     wbcController =
-        TextEditingController(text: updatedValues['wbc'].toString());
+        TextEditingController(text: widget.blood.components.whiteBloodCells.toString());
     plateletsController =
-        TextEditingController(text: updatedValues['platelets'].toString());
+        TextEditingController(text: widget.blood.components.platelets.toString());
     plasmaController =
-        TextEditingController(text: updatedValues['plasma'].toString());
+        TextEditingController(text: widget.blood.components.plasma.toString());
     cryoController =
-        TextEditingController(text: updatedValues['cryo'].toString());
+        TextEditingController(text: widget.blood.components.cryoprecipitate.toString());
   }
 
   @override
@@ -55,108 +51,86 @@ class _UpdateBloodInventoryState extends State<UpdateBloodInventory> {
     super.dispose();
   }
 
-  int _parseValue(dynamic value) {
-    return int.tryParse(value.toString().replaceAll(RegExp(r'[^\d]'), '')) ?? 0;
+  int _parseValue(String value) {
+    return int.tryParse(value.replaceAll(RegExp(r'[^\d]'), '')) ?? 0;
   }
 
-  Future<void> updateBloodInventory(AppConfig config) async {
-    String id = widget.bloodType['id'];
-    String url = '${config.apiBaseUrl}/api/bloods/$id';
-
-    final data = {
-      "components": {
-        "wholeBlood": _parseValue(updatedValues['wholeBlood']),
-        "redBloodCells": _parseValue(updatedValues['rbc']),
-        "whiteBloodCells": _parseValue(updatedValues['wbc']),
-        "platelets": _parseValue(updatedValues['platelets']),
-        "plasma": _parseValue(updatedValues['plasma']),
-        "cryoprecipitate": _parseValue(updatedValues['cryo']),
-      }
-    };
+  Future<void> _updateInventory() async {
+    final updatedBlood = widget.blood.copyWith(
+      components: BloodComponents(
+        wholeBlood: _parseValue(wholeBloodController.text),
+        redBloodCells: _parseValue(rbcController.text),
+        whiteBloodCells: _parseValue(wbcController.text),
+        platelets: _parseValue(plateletsController.text),
+        plasma: _parseValue(plasmaController.text),
+        cryoprecipitate: _parseValue(cryoController.text),
+      ),
+    );
 
     try {
-      final response = await http.patch(Uri.parse(url),
-          headers: {"Content-Type": "application/json"},
-          body: json.encode(data));
-
-      if (response.statusCode == 200) {
-        print("✅ Blood inventory updated successfully!");
-        Navigator.pop(context, updatedValues);
-      } else {
-        print("❌ Failed to update: ${response.body}");
+      await _firestoreService.saveBlood(updatedBlood);
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update: ${response.body}')),
+          const SnackBar(content: Text('✅ Inventory updated successfully!')),
         );
+        Navigator.pop(context);
       }
     } catch (error) {
-      print("❌ Error: $error");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error occurred: $error')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Error: $error')),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<AppConfig>(
-      future: _configFuture,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final config = snapshot.data!;
-        return Scaffold(
-          backgroundColor: MyColors.backgroundColor,
-          appBar: AppBar(
-            title: const Text('Update Blood Inventory',
-                style: TextStyle(color: Colors.white)),
-            backgroundColor: MyColors.primaryColor,
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                Text(
-                  'Updating: ${widget.bloodType['type']}',
-                  style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red),
-                ),
-                const SizedBox(height: 20),
-                _buildTextField(
-                    'Whole Blood (Pints)', wholeBloodController, 'wholeBlood'),
-                _buildTextField('Red Blood Cells (ml)', rbcController, 'rbc'),
-                _buildTextField('White Blood Cells (ml)', wbcController, 'wbc'),
-                _buildTextField(
-                    'Platelets (ml)', plateletsController, 'platelets'),
-                _buildTextField('Plasma (ml)', plasmaController, 'plasma'),
-                _buildTextField('Cryoprecipitate (ml)', cryoController, 'cryo'),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () => updateBloodInventory(config),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: MyColors.primaryColor,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: const Text('Update Inventory',
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ],
+    return Scaffold(
+      backgroundColor: MyColors.backgroundColor,
+      appBar: AppBar(
+        title: const Text('Update Blood Inventory',
+            style: TextStyle(color: Colors.white)),
+        backgroundColor: MyColors.primaryColor,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Updating: ${widget.blood.bloodType}${widget.blood.rhFactor}',
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.red),
             ),
-          ),
-        );
-      },
+            const SizedBox(height: 20),
+            _buildTextField('Whole Blood (Pints)', wholeBloodController),
+            _buildTextField('Red Blood Cells (ml)', rbcController),
+            _buildTextField('White Blood Cells (ml)', wbcController),
+            _buildTextField('Platelets (ml)', plateletsController),
+            _buildTextField('Plasma (ml)', plasmaController),
+            _buildTextField('Cryoprecipitate (ml)', cryoController),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _updateInventory,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyColors.primaryColor,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 40, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+              child: const Text('Update Inventory',
+                  style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildTextField(
-      String label, TextEditingController controller, String key) {
+  Widget _buildTextField(String label, TextEditingController controller) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: TextField(
@@ -166,11 +140,6 @@ class _UpdateBloodInventoryState extends State<UpdateBloodInventory> {
           labelText: label,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
         ),
-        onChanged: (value) {
-          setState(() {
-            updatedValues[key] = _parseValue(value);
-          });
-        },
       ),
     );
   }
