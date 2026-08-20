@@ -8,6 +8,7 @@ class UserModel {
   final String location;
   final String? bloodType;
   final String? rhFactor;
+  final String password;
   final UserType? userType;
 
   UserModel({
@@ -16,6 +17,7 @@ class UserModel {
     required this.email,
     required this.phoneNumber,
     required this.location,
+    required this.password,
     this.bloodType,
     this.rhFactor,
     this.userType,
@@ -36,6 +38,7 @@ class UserModel {
               orElse: () => UserType.donor,
             )
           : null,
+      password: json['password'] ?? '',
     );
   }
 
@@ -49,6 +52,7 @@ class UserModel {
       'rh_factor': rhFactor,
       'location': location,
       'user_type': userType?.name,
+      'password': password,
     };
   }
 
@@ -60,6 +64,7 @@ class UserModel {
     String? location,
     String? bloodType,
     String? rhFactor,
+    String? password,
     UserType? userType,
   }) {
     return UserModel(
@@ -70,6 +75,7 @@ class UserModel {
       location: location ?? this.location,
       bloodType: bloodType ?? this.bloodType,
       rhFactor: rhFactor ?? this.rhFactor,
+      password: password ?? this.password,
       userType: userType ?? this.userType,
     );
   }

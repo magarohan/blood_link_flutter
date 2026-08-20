@@ -1,1 +1,36 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"bloodlink-503c8","appId":"1:349191059716:android:1894059e27b10c88d07851","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"bloodlink-503c8","configurations":{"android":"1:349191059716:android:1894059e27b10c88d07851","ios":"1:349191059716:ios:e7b1598dbaff5eded07851"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "bloodlink-503c8",
+          "appId": "1:349191059716:android:1894059e27b10c88d07851",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "bloodlink-503c8",
+          "configurations": {
+            "android": "1:349191059716:android:1894059e27b10c88d07851",
+            "ios": "1:349191059716:ios:e7b1598dbaff5eded07851",
+            "web": "YOUR_WEB_APP_ID"
+          }
+        }
+      }
+    }
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true
+  }
+}

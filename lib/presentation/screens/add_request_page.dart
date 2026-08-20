@@ -138,7 +138,7 @@ class AddRequestState extends State<AddRequestPage> {
 
               // Blood Type Dropdown
               DropdownButtonFormField<String>(
-                value: _selectedBloodType,
+                initialValue: _selectedBloodType,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedBloodType = newValue;
@@ -157,7 +157,7 @@ class AddRequestState extends State<AddRequestPage> {
 
               // Rh Factor Dropdown
               DropdownButtonFormField<String>(
-                value: _selectedRhFactor,
+                initialValue: _selectedRhFactor,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedRhFactor = newValue;
@@ -176,7 +176,7 @@ class AddRequestState extends State<AddRequestPage> {
 
               // Components Dropdowns (Select units)
               DropdownButtonFormField<String>(
-                value: _selectedWholeBlood,
+                initialValue: _selectedWholeBlood,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedWholeBlood = newValue;
@@ -191,7 +191,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Whole Blood'),
               ),
               DropdownButtonFormField<String>(
-                value: _selectedRedBloodCells,
+                initialValue: _selectedRedBloodCells,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedRedBloodCells = newValue;
@@ -206,7 +206,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Red Blood Cells'),
               ),
               DropdownButtonFormField<String>(
-                value: _selectedWhiteBloodCells,
+                initialValue: _selectedWhiteBloodCells,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedWhiteBloodCells = newValue;
@@ -222,7 +222,7 @@ class AddRequestState extends State<AddRequestPage> {
                     const InputDecoration(labelText: 'White Blood Cells'),
               ),
               DropdownButtonFormField<String>(
-                value: _selectedPlatelets,
+                initialValue: _selectedPlatelets,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedPlatelets = newValue;
@@ -237,7 +237,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Platelets'),
               ),
               DropdownButtonFormField<String>(
-                value: _selectedPlasma,
+                initialValue: _selectedPlasma,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedPlasma = newValue;
@@ -252,7 +252,7 @@ class AddRequestState extends State<AddRequestPage> {
                 decoration: const InputDecoration(labelText: 'Plasma'),
               ),
               DropdownButtonFormField<String>(
-                value: _selectedCryoprecipitate,
+                initialValue: _selectedCryoprecipitate,
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedCryoprecipitate = newValue;

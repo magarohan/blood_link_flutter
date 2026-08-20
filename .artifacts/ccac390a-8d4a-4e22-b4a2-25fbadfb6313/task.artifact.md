@@ -1,0 +1,5 @@
+- [x] Update `enums.dart` to include `admin` in `UserType`
+- [x] Update `Repository` in `repository.dart` for admin session management
+- [x] Update `MainBloc` in `main_bloc.dart` to prioritize admin session check
+- [x] Update `LoginScreen` in `login.dart` to include "Admin" option
+- [ ] Verify admin and donor login flows

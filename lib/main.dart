@@ -2,14 +2,16 @@ import 'package:blood_link/bloc/auth/main_bloc.dart';
 import 'package:blood_link/presentation/screens/add_request_page.dart';
 import 'package:blood_link/presentation/screens/admin/add_blood_bank.dart';
 import 'package:blood_link/presentation/screens/admin/donor_management.dart';
-import 'package:blood_link/presentation/screens/admin/staff_managent.dart';
+import 'package:blood_link/presentation/screens/admin/staff_management.dart';
 import 'package:blood_link/presentation/screens/auth/login.dart';
 import 'package:blood_link/presentation/screens/auth/profile.dart';
 import 'package:blood_link/presentation/screens/auth/signup.dart';
 import 'package:blood_link/presentation/screens/blood_request_page.dart';
 import 'package:blood_link/presentation/screens/home.dart';
 import 'package:blood_link/presentation/screens/inventory/bloodbank_list.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -24,10 +26,13 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Initialize GoogleSignIn singleton for version 7.2.0
+  if (kDebugMode) {
+    FirebaseFirestore.setLoggingEnabled(true);
+  }
+
   await GoogleSignIn.instance.initialize(
-    serverClientId:
-        '349191059716-j5pjih1pnhbmfgskrke2q1do20fr0c9f.apps.googleusercontent.com',
+    clientId: kIsWeb ? dotenv.get('GOOGLE_SERVER_CLIENT_ID') : null,
+    serverClientId: kIsWeb ? null : dotenv.get('GOOGLE_SERVER_CLIENT_ID'),
   );
 
   runApp(const MyApp());

@@ -9,6 +9,8 @@ class Repository {
 
   Future<String?> loginAdmin(String email, String password) async {
     if (email == "admin" && password == "admin") {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('adminToken', 'admin_token_placeholder');
       return "admin";
     }
     return null;
@@ -70,6 +72,7 @@ class Repository {
       "donorToken": prefs.getString('donorToken'),
       "bloodBankToken": prefs.getString('bloodBankToken'),
       "bloodBankId": prefs.getString('bloodBankId'),
+      "adminToken": prefs.getString('adminToken'),
     };
   }
 
@@ -79,6 +82,10 @@ class Repository {
 
   Future<List<UserModel>> fetchDonors() async {
     return await _firestoreService.getAllUsers();
+  }
+
+  Future<UserModel?> getDonor(String id) async {
+    return await _firestoreService.getUser(id);
   }
 
   Future<void> deleteDonor(String id) async {

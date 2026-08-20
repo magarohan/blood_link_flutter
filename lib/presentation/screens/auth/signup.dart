@@ -73,6 +73,7 @@ class SignupScreenState extends State<SignupScreen> {
         bloodType: bloodType,
         rhFactor: rhFactor,
         location: location,
+        password: password,
         userType: UserType.donor,
       );
 
@@ -119,7 +120,10 @@ class SignupScreenState extends State<SignupScreen> {
             title: const Text('Sign Up', style: TextStyle(color: Colors.white)),
             backgroundColor: MyColors.primaryColor,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
+              icon: const Icon(
+                Icons.arrow_back,
+                color: Colors.white,
+              ),
               onPressed: () {
                 Navigator.pop(context);
               },
@@ -179,11 +183,11 @@ class SignupScreenState extends State<SignupScreen> {
                     hint: 'Phone Number',
                     isPassword: false,
                   ),
-                  const SizedBox(height: 10),
                   CustomDropdownWidget(
-                    label: "Blood Type",
+                    padding: 0,
                     items: const ["A", "B", "AB", "O"],
                     value: _selectedBloodType,
+                    hint: "Blood Type",
                     onChanged: (value) {
                       setState(() {
                         _selectedBloodType = value;
@@ -191,9 +195,9 @@ class SignupScreenState extends State<SignupScreen> {
                       });
                     },
                   ),
-                  const SizedBox(height: 10),
                   CustomDropdownWidget(
-                    label: "RH Factor",
+                    padding: 0,
+                    hint: "Rh Factor",
                     items: const [
                       "+",
                       "-",

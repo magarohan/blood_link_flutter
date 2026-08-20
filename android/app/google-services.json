@@ -29,6 +29,13 @@
             {
               "client_id": "349191059716-j5pjih1pnhbmfgskrke2q1do20fr0c9f.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "349191059716-a1nnpinrr95baajppeie5jqltf4rpovc.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.bloodLink"
+              }
             }
           ]
         }

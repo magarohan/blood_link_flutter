@@ -2,19 +2,23 @@ import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
 
 class CustomDropdownWidget extends StatelessWidget {
-  final String label;
+  final String? label;
   final List<String> items;
   final String? value;
+  final String? hint;
   final ValueChanged<String?>? onChanged;
   final Widget? icon;
+  final double? padding;
 
   const CustomDropdownWidget({
     super.key,
-    required this.label,
+    this.label,
     required this.items,
     this.value,
+    this.hint,
     this.onChanged,
     this.icon,
+    this.padding,
   });
 
   @override
@@ -23,7 +27,7 @@ class CustomDropdownWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label ?? "",
           style: const TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 14,
@@ -31,7 +35,10 @@ class CustomDropdownWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
+          hint: hint != null
+              ? Text(hint!, style: const TextStyle(fontSize: 14))
+              : null,
           onChanged: onChanged,
           items: items.map((String item) {
             return DropdownMenuItem<String>(
@@ -42,7 +49,7 @@ class CustomDropdownWidget extends StatelessWidget {
           decoration: InputDecoration(
             prefixIcon: icon != null
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    padding: EdgeInsets.symmetric(horizontal: padding ?? 12.0),
                     child: SizedBox(
                       height: 20,
                       width: 20,

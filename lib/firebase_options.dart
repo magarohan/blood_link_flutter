@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -49,6 +46,16 @@ class DefaultFirebaseOptions {
     }
   }
 
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyCciS2B1d3Sd44WuKg14NmTPbBIKttJ8fY',
+    appId: '1:349191059716:web:cb32d574392c2041d07851',
+    messagingSenderId: '349191059716',
+    projectId: 'bloodlink-503c8',
+    authDomain: 'bloodlink-503c8.firebaseapp.com',
+    storageBucket: 'bloodlink-503c8.firebasestorage.app',
+    measurementId: 'G-FR10VCC7T9',
+  );
+
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBu0sAFYOY3Nekca3_SeEL8rSk5gf5qr6w',
     appId: '1:349191059716:android:1894059e27b10c88d07851',
@@ -56,14 +63,14 @@ class DefaultFirebaseOptions {
     projectId: 'bloodlink-503c8',
     storageBucket: 'bloodlink-503c8.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAl6SDL_HVO3c8UWlYjGMlq5qMex43vKSo',
     appId: '1:349191059716:ios:e7b1598dbaff5eded07851',
     messagingSenderId: '349191059716',
     projectId: 'bloodlink-503c8',
     storageBucket: 'bloodlink-503c8.firebasestorage.app',
-    iosClientId: '349191059716-a1nnpinrr95baajppeie5jqltf4rpovc.apps.googleusercontent.com',
+    iosClientId:
+        '349191059716-a1nnpinrr95baajppeie5jqltf4rpovc.apps.googleusercontent.com',
     iosBundleId: 'com.example.bloodLink',
   );
 }

@@ -8,6 +8,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
+import '../../core/constants/enums.dart';
+
 class MapPickerDialog extends StatefulWidget {
   final LatLng? initialLocation;
 
@@ -248,9 +250,9 @@ class _MapPickerDialogState extends State<MapPickerDialog> {
                 right: 16,
                 bottom: 20,
                 child: CustomButton(
-                  onTap: () => Navigator.pop(context, selectedLocation),
+                  type: ButtonType.text,
+                  onPressed: () => Navigator.pop(context, selectedLocation),
                   title: "Confirm Location",
-                  isFilled: true,
                 ),
               ),
             ],

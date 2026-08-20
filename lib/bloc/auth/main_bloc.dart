@@ -23,16 +23,20 @@ class MainBloc extends Bloc<MainEvent, MainState> {
     emit(state.copyWith(status: AppStatus.loading));
     try {
       final session = await repository.getStoredSession();
-      if (session['donorToken'] != null && session['donorToken']!.isNotEmpty) {
+      if (session['adminToken'] != null && session['adminToken']!.isNotEmpty) {
+        emit(state.copyWith(status: AppStatus.success, userType: 'admin'));
+      } else if (session['donorToken'] != null &&
+          session['donorToken']!.isNotEmpty) {
         emit(state.copyWith(status: AppStatus.success, userType: 'donor'));
       } else if (session['bloodBankToken'] != null &&
           session['bloodBankToken']!.isNotEmpty) {
         emit(state.copyWith(status: AppStatus.success, userType: 'bloodBank'));
       } else {
-        emit(state.copyWith(status: AppStatus.initial));
+        emit(state.copyWith(status: AppStatus.initial, userType: null));
       }
     } catch (e) {
-      emit(state.copyWith(status: AppStatus.failure, error: e.toString()));
+      emit(state.copyWith(
+          status: AppStatus.failure, error: e.toString(), userType: null));
     }
   }
 
@@ -40,7 +44,7 @@ class MainBloc extends Bloc<MainEvent, MainState> {
       LoginRequested event, Emitter<MainState> emit) async {
     emit(state.copyWith(status: AppStatus.loading));
     try {
-      final admin = await repository.loginDonor(event.email, event.password);
+      final admin = await repository.loginAdmin(event.email, event.password);
       if (admin != null) {
         emit(state.copyWith(status: AppStatus.success, userType: 'admin'));
         return;
@@ -87,8 +91,12 @@ class MainBloc extends Bloc<MainEvent, MainState> {
       AdminLoggedIn event, Emitter<MainState> emit) async {
     emit(state.copyWith(adminLoggedInState: AppStatus.loading));
     try {
-      final response = await repository.loginDonor(event.email, event.password);
-      emit(state.copyWith(adminLoggedInState: AppStatus.success));
+      final response = await repository.loginAdmin(event.email, event.password);
+      if (response != null) {
+        emit(state.copyWith(adminLoggedInState: AppStatus.success));
+      } else {
+        emit(state.copyWith(adminLoggedInState: AppStatus.failure));
+      }
       emit(state.copyWith(adminLoggedInState: AppStatus.completed));
     } catch (e) {
       emit(state.copyWith(adminLoggedInState: AppStatus.failure));

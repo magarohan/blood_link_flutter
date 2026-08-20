@@ -1,10 +1,10 @@
-import 'dart:convert';
-
+import 'package:blood_link/core/constants/enums.dart';
+import 'package:blood_link/core/service/firestore_service.dart';
+import 'package:blood_link/data/models/user_model.dart';
 import 'package:blood_link/presentation/widgets/custom_button_widget.dart';
 import 'package:blood_link/presentation/widgets/custom_text_field.dart';
 import 'package:blood_link/themes/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/app_config.dart';
@@ -27,6 +27,8 @@ class ProfilePageState extends State<ProfilePage> {
 
   String? donorId;
   late Future<AppConfig> _configFuture;
+  final FirestoreService _firestoreService = FirestoreService();
+  UserModel? _user;
 
   @override
   void initState() {
@@ -43,54 +45,67 @@ class ProfilePageState extends State<ProfilePage> {
 
   Future<void> _loadDonorInfo() async {
     final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString('donorId');
     setState(() {
-      donorId = prefs.getString('donorId');
-      nameController.text = prefs.getString('donorName') ?? '';
-      emailController.text = prefs.getString('donorEmail') ?? '';
-      bloodTypeController.text = prefs.getString('donorBloodType') ?? '';
-      rhFactorController.text = prefs.getString('donorRhFactor') ?? '';
-      locationController.text = prefs.getString('donorLocation') ?? '';
+      donorId = id;
     });
+
+    if (id != null && id.isNotEmpty) {
+      try {
+        final UserModel? user = await _firestoreService.getUser(id);
+        if (user != null) {
+          setState(() {
+            _user = user;
+            nameController.text = user.name;
+            emailController.text = user.email;
+            bloodTypeController.text = user.bloodType ?? '';
+            rhFactorController.text = user.rhFactor ?? '';
+            locationController.text = user.location;
+          });
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error loading profile: $e")),
+          );
+        }
+      }
+    }
   }
 
-  Future<void> _saveProfile(AppConfig config) async {
-    if (donorId == null || donorId!.isEmpty) {
+  Future<void> _saveProfile() async {
+    if (_user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Invalid donor ID")),
+        const SnackBar(content: Text("User data not loaded")),
       );
       return;
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('donorName', nameController.text);
-    await prefs.setString('donorEmail', emailController.text);
-    await prefs.setString('donorBloodType', bloodTypeController.text);
-    await prefs.setString('donorRhFactor', rhFactorController.text);
-    await prefs.setString('donorLocation', locationController.text);
+    if (_formKey.currentState!.validate()) {
+      try {
+        final updatedUser = _user!.copyWith(
+          name: nameController.text,
+          email: emailController.text,
+          bloodType: bloodTypeController.text,
+          rhFactor: rhFactorController.text,
+          location: locationController.text,
+        );
 
-    final apiUrl = '${config.apiBaseUrl}/api/donors/update/$donorId';
+        await _firestoreService.saveUser(updatedUser);
 
-    final response = await http.patch(
-      Uri.parse(apiUrl),
-      headers: {"Content-Type": "application/json"},
-      body: json.encode({
-        "fullName": nameController.text,
-        "email": emailController.text,
-        "bloodType": bloodTypeController.text,
-        "rhFactor": rhFactorController.text,
-        "location": locationController.text,
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("✅ Profile updated successfully")),
-      );
-      Navigator.pop(context);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("❌ Error: ${response.body}")),
-      );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("✅ Profile updated successfully")),
+          );
+          Navigator.pop(context);
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("❌ Error saving profile: $e")),
+          );
+        }
+      }
     }
   }
 
@@ -125,9 +140,10 @@ class ProfilePageState extends State<ProfilePage> {
                       hint: "Location", controller: locationController),
                   const SizedBox(height: 20),
                   CustomButton(
-                      title: "Save Profile",
-                      onTap: () => _saveProfile(config),
-                      isFilled: true)
+                    type: ButtonType.text,
+                    title: "Save Profile",
+                    onPressed: _saveProfile,
+                  )
                 ],
               ),
             ),

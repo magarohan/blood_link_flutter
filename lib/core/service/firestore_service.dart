@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:blood_link/data/models/blood_bank_model.dart';
 import 'package:blood_link/data/models/blood_model.dart';
 import 'package:blood_link/data/models/hospital_blood_model.dart';
 import 'package:blood_link/data/models/request_model.dart';
 import 'package:blood_link/data/models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -24,14 +27,18 @@ class FirestoreService {
         : _usersCollection.doc();
 
     final userToSave = user.id.isEmpty ? user.copyWith(id: docRef.id) : user;
+    final json = userToSave.toJson();
+    _logJson('Save User', json);
 
-    await docRef.set(userToSave.toJson());
+    await docRef.set(json);
   }
 
   Future<UserModel?> getUser(String id) async {
     final doc = await _usersCollection.doc(id).get();
     if (doc.exists) {
-      return UserModel.fromJson(doc.data() as Map<String, dynamic>);
+      final data = doc.data() as Map<String, dynamic>;
+      _logJson('Get User ($id)', data);
+      return UserModel.fromJson(data);
     }
     return null;
   }
@@ -39,7 +46,9 @@ class FirestoreService {
   Stream<UserModel?> streamUser(String id) {
     return _usersCollection.doc(id).snapshots().map((doc) {
       if (doc.exists) {
-        return UserModel.fromJson(doc.data() as Map<String, dynamic>);
+        final data = doc.data() as Map<String, dynamic>;
+        _logJson('Stream User ($id)', data);
+        return UserModel.fromJson(data);
       }
       return null;
     });
@@ -47,15 +56,22 @@ class FirestoreService {
 
   Future<List<UserModel>> getAllUsers() async {
     final query = await _usersCollection.get();
-    return query.docs
-        .map((doc) => UserModel.fromJson(doc.data() as Map<String, dynamic>))
-        .toList();
+    final users = query.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return UserModel.fromJson(data);
+    }).toList();
+    _logJson('Get All Users', {'count': users.length});
+    return users;
   }
 
   Stream<List<UserModel>> streamAllUsers() {
-    return _usersCollection.snapshots().map((query) => query.docs
-        .map((doc) => UserModel.fromJson(doc.data() as Map<String, dynamic>))
-        .toList());
+    return _usersCollection.snapshots().map((query) {
+      final users = query.docs
+          .map((doc) => UserModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+      _logJson('Stream All Users', {'count': users.length});
+      return users;
+    });
   }
 
   Future<void> deleteUser(String id) async {
@@ -67,7 +83,9 @@ class FirestoreService {
     final docRef = blood.id != null
         ? _bloodCollection.doc(blood.id)
         : _bloodCollection.doc();
-    await docRef.set(blood.toJson());
+    final json = blood.toJson();
+    _logJson('Save Blood', json);
+    await docRef.set(json);
   }
 
   Future<Blood?> getBlood(String id) async {
@@ -75,6 +93,7 @@ class FirestoreService {
     if (doc.exists) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id; // Ensure ID is set from Firestore
+      _logJson('Get Blood ($id)', data);
       return Blood.fromJson(data);
     }
     return null;
@@ -85,6 +104,7 @@ class FirestoreService {
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
         data['_id'] = doc.id;
+        _logJson('Stream Blood ($id)', data);
         return Blood.fromJson(data);
       }
       return null;
@@ -93,30 +113,41 @@ class FirestoreService {
 
   Future<List<Blood>> getAllBlood() async {
     final query = await _bloodCollection.get();
-    return query.docs.map((doc) {
+    final results = query.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
       return Blood.fromJson(data);
     }).toList();
+    _logJson('Get All Blood', {'count': results.length});
+    return results;
   }
 
   Stream<List<Blood>> streamAllBlood() {
-    return _bloodCollection.snapshots().map((query) => query.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          data['_id'] = doc.id;
-          return Blood.fromJson(data);
-        }).toList());
+    return _bloodCollection.snapshots().map((query) {
+      final results = query.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        return Blood.fromJson(data);
+      }).toList();
+      _logJson('Stream All Blood', {'count': results.length});
+      return results;
+    });
   }
 
   Stream<List<Blood>> streamBloodByBank(String bloodBankId) {
     return _bloodCollection
         .where('bloodBankId', isEqualTo: bloodBankId)
         .snapshots()
-        .map((query) => query.docs.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              data['_id'] = doc.id;
-              return Blood.fromJson(data);
-            }).toList());
+        .map((query) {
+      final results = query.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        return Blood.fromJson(data);
+      }).toList();
+      _logJson(
+          'Stream Blood By Bank ($bloodBankId)', {'count': results.length});
+      return results;
+    });
   }
 
   Future<void> deleteBlood(String id) async {
@@ -128,7 +159,9 @@ class FirestoreService {
     final docRef = bloodBank.id != null
         ? _bloodBanksCollection.doc(bloodBank.id)
         : _bloodBanksCollection.doc();
-    await docRef.set(bloodBank.toJson());
+    final json = bloodBank.toJson();
+    _logJson('Save Blood Bank', json);
+    await docRef.set(json);
   }
 
   Future<BloodBank?> getBloodBank(String id) async {
@@ -136,6 +169,7 @@ class FirestoreService {
     if (doc.exists) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
+      _logJson('Get Blood Bank ($id)', data);
       return BloodBank.fromJson(data);
     }
     return null;
@@ -146,6 +180,7 @@ class FirestoreService {
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
         data['_id'] = doc.id;
+        _logJson('Stream Blood Bank ($id)', data);
         return BloodBank.fromJson(data);
       }
       return null;
@@ -154,21 +189,25 @@ class FirestoreService {
 
   Future<List<BloodBank>> getAllBloodBanks() async {
     final query = await _bloodBanksCollection.get();
-    return query.docs.map((doc) {
+    final results = query.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
       return BloodBank.fromJson(data);
     }).toList();
+    _logJson('Get All Blood Banks', {'count': results.length});
+    return results;
   }
 
   Stream<List<BloodBank>> streamAllBloodBanks() {
-    return _bloodBanksCollection
-        .snapshots()
-        .map((query) => query.docs.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              data['_id'] = doc.id;
-              return BloodBank.fromJson(data);
-            }).toList());
+    return _bloodBanksCollection.snapshots().map((query) {
+      final results = query.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        return BloodBank.fromJson(data);
+      }).toList();
+      _logJson('Stream All Blood Banks', {'count': results.length});
+      return results;
+    });
   }
 
   Future<void> deleteBloodBank(String id) async {
@@ -180,7 +219,9 @@ class FirestoreService {
     final docRef = hospitalBlood.id != null
         ? _hospitalBloodCollection.doc(hospitalBlood.id)
         : _hospitalBloodCollection.doc();
-    await docRef.set(hospitalBlood.toJson());
+    final json = hospitalBlood.toJson();
+    _logJson('Save Hospital Blood', json);
+    await docRef.set(json);
   }
 
   Future<HospitalBlood?> getHospitalBlood(String id) async {
@@ -188,6 +229,7 @@ class FirestoreService {
     if (doc.exists) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
+      _logJson('Get Hospital Blood ($id)', data);
       return HospitalBlood.fromJson(data);
     }
     return null;
@@ -198,6 +240,7 @@ class FirestoreService {
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
         data['_id'] = doc.id;
+        _logJson('Stream Hospital Blood ($id)', data);
         return HospitalBlood.fromJson(data);
       }
       return null;
@@ -206,21 +249,25 @@ class FirestoreService {
 
   Future<List<HospitalBlood>> getAllHospitalBlood() async {
     final query = await _hospitalBloodCollection.get();
-    return query.docs.map((doc) {
+    final results = query.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
       return HospitalBlood.fromJson(data);
     }).toList();
+    _logJson('Get All Hospital Blood', {'count': results.length});
+    return results;
   }
 
   Stream<List<HospitalBlood>> streamAllHospitalBlood() {
-    return _hospitalBloodCollection
-        .snapshots()
-        .map((query) => query.docs.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              data['_id'] = doc.id;
-              return HospitalBlood.fromJson(data);
-            }).toList());
+    return _hospitalBloodCollection.snapshots().map((query) {
+      final results = query.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        return HospitalBlood.fromJson(data);
+      }).toList();
+      _logJson('Stream All Hospital Blood', {'count': results.length});
+      return results;
+    });
   }
 
   Future<void> deleteHospitalBlood(String id) async {
@@ -232,7 +279,9 @@ class FirestoreService {
     final docRef = request.id != null
         ? _requestsCollection.doc(request.id)
         : _requestsCollection.doc();
-    await docRef.set(request.toJson());
+    final json = request.toJson();
+    _logJson('Save Request', json);
+    await docRef.set(json);
   }
 
   Future<Request?> getRequest(String id) async {
@@ -240,6 +289,7 @@ class FirestoreService {
     if (doc.exists) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
+      _logJson('Get Request ($id)', data);
       return Request.fromJson(data);
     }
     return null;
@@ -250,6 +300,7 @@ class FirestoreService {
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
         data['_id'] = doc.id;
+        _logJson('Stream Request ($id)', data);
         return Request.fromJson(data);
       }
       return null;
@@ -258,19 +309,25 @@ class FirestoreService {
 
   Future<List<Request>> getAllRequests() async {
     final query = await _requestsCollection.get();
-    return query.docs.map((doc) {
+    final results = query.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       data['_id'] = doc.id;
       return Request.fromJson(data);
     }).toList();
+    _logJson('Get All Requests', {'count': results.length});
+    return results;
   }
 
   Stream<List<Request>> streamAllRequests() {
-    return _requestsCollection.snapshots().map((query) => query.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          data['_id'] = doc.id;
-          return Request.fromJson(data);
-        }).toList());
+    return _requestsCollection.snapshots().map((query) {
+      final results = query.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        return Request.fromJson(data);
+      }).toList();
+      _logJson('Stream All Requests', {'count': results.length});
+      return results;
+    });
   }
 
   Stream<List<Request>> streamRequestsByCriteria(
@@ -279,14 +336,47 @@ class FirestoreService {
         .where('bloodType', isEqualTo: bloodType)
         .where('rhFactor', isEqualTo: rhFactor)
         .snapshots()
-        .map((query) => query.docs.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              data['_id'] = doc.id;
-              return Request.fromJson(data);
-            }).toList());
+        .map((query) {
+      final results = query.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        return Request.fromJson(data);
+      }).toList();
+      _logJson('Stream Requests By Criteria ($bloodType, $rhFactor)',
+          {'count': results.length});
+      return results;
+    });
   }
 
   Future<void> deleteRequest(String id) async {
     await _requestsCollection.doc(id).delete();
+  }
+
+  void _logJson(String label, Map<String, dynamic>? data) {
+    if (kDebugMode && data != null) {
+      try {
+        // Handle Firestore types that aren't JSON-serializable
+        final sanitizedData = _sanitizeForJson(data);
+        const encoder = JsonEncoder.withIndent('  ');
+        final prettyJson = encoder.convert(sanitizedData);
+        debugPrint(
+            '--- [Firestore JSON: $label] ---\n$prettyJson\n-----------------------------');
+      } catch (e) {
+        debugPrint('Error logging Firestore JSON for $label: $e');
+      }
+    }
+  }
+
+  dynamic _sanitizeForJson(dynamic value) {
+    if (value is Timestamp) {
+      return value.toDate().toIso8601String();
+    } else if (value is Map) {
+      return value.map((k, v) => MapEntry(k.toString(), _sanitizeForJson(v)));
+    } else if (value is List) {
+      return value.map(_sanitizeForJson).toList();
+    } else if (value is DocumentReference) {
+      return value.path;
+    }
+    return value;
   }
 }

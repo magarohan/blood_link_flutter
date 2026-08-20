@@ -83,12 +83,46 @@ class _BloodBankListState extends State<BloodBankList> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            bloodBank.name,
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: MyColors.primaryColor),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  bloodBank.name,
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: MyColors.primaryColor),
+                ),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Colors.blue),
+                    onPressed: () => _showEditDialog(bloodBank),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.delete, color: MyColors.primaryColor),
+                    onPressed: () async {
+                      try {
+                        await _firestoreService.deleteBloodBank(bloodBank.id!);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Blood bank deleted")),
+                          );
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text("Error: $e")),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
           const SizedBox(height: 5),
           Text('Address: ${bloodBank.address}'),
@@ -146,6 +180,71 @@ class _BloodBankListState extends State<BloodBankList> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showEditDialog(model.BloodBank bloodBank) {
+    final nameController = TextEditingController(text: bloodBank.name);
+    final addressController = TextEditingController(text: bloodBank.address);
+    final contactController = TextEditingController(text: bloodBank.contact);
+    final emailController = TextEditingController(text: bloodBank.email);
+    final latitudeController =
+        TextEditingController(text: bloodBank.latitude ?? "");
+    final longitudeController =
+        TextEditingController(text: bloodBank.longitude ?? "");
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Edit Blood Bank"),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(labelText: "Name")),
+                TextField(
+                    controller: addressController,
+                    decoration: const InputDecoration(labelText: "Address")),
+                TextField(
+                    controller: contactController,
+                    decoration: const InputDecoration(labelText: "Contact")),
+                TextField(
+                    controller: emailController,
+                    decoration: const InputDecoration(labelText: "Email")),
+                TextField(
+                    controller: latitudeController,
+                    decoration: const InputDecoration(labelText: "Latitude")),
+                TextField(
+                    controller: longitudeController,
+                    decoration: const InputDecoration(labelText: "Longitude")),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Cancel")),
+            TextButton(
+              onPressed: () async {
+                final updatedBloodBank = bloodBank.copyWith(
+                  name: nameController.text,
+                  address: addressController.text,
+                  contact: contactController.text,
+                  email: emailController.text,
+                  latitude: latitudeController.text,
+                  longitude: longitudeController.text,
+                );
+                await _firestoreService.saveBloodBank(updatedBloodBank);
+                if (mounted) Navigator.pop(context);
+              },
+              child: const Text("Save"),
+            ),
+          ],
+        );
+      },
     );
   }
 }
