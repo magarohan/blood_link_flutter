@@ -1,7 +1,7 @@
 import 'package:blood_link/bloc/auth/main_state.dart';
 import 'package:blood_link/core/constants/enums.dart';
 import 'package:blood_link/themes/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../bloc/auth/main_bloc.dart';
