@@ -3,7 +3,7 @@ import 'package:blood_link/data/models/hospital_blood_model.dart';
 import 'package:blood_link/presentation/screens/auth/login.dart';
 import 'package:blood_link/presentation/screens/inventory/update_hospital_inventory.dart';
 import 'package:blood_link/themes/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminHome extends StatefulWidget {
