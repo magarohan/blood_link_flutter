@@ -180,7 +180,7 @@ class _BloodBankDashboardState extends State<BloodBankDashboard> {
                     backgroundColor: MyColors.primaryColor,
                   ),
                   child:
-                      const Text('Save', style: TextStyle(color: Colors.white)),
+                      const Text('Save'),
                 ),
               ],
             );
@@ -197,14 +197,11 @@ class _BloodBankDashboardState extends State<BloodBankDashboard> {
     }
 
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Blood Inventory',
-            style: TextStyle(color: Colors.white)),
-        backgroundColor: MyColors.primaryColor,
+        title: const Text('Blood Inventory'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: const Icon(Icons.logout),
             onPressed: _logout,
             tooltip: 'Logout',
           ),
@@ -265,27 +262,19 @@ class _BloodBankDashboardState extends State<BloodBankDashboard> {
                       padding: const EdgeInsets.all(16.0),
                       margin: const EdgeInsets.symmetric(vertical: 8.0),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.red),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withAlpha(51),
-                            spreadRadius: 2,
-                            blurRadius: 5,
-                            offset: const Offset(0, 3),
-                          )
-                        ],
-                      ),
+        color: MyColors.surfaceColor,
+        border: Border.all(color: MyColors.outlineColor),
+        borderRadius: BorderRadius.circular(16),
+      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${blood.bloodType}${blood.rhFactor}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red,
+                              color: MyColors.primaryColor,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -314,8 +303,7 @@ class _BloodBankDashboardState extends State<BloodBankDashboard> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: const Text('Update',
-                                style: TextStyle(color: Colors.white)),
+                            child: const Text('Update'),
                           ),
                         ],
                       ),

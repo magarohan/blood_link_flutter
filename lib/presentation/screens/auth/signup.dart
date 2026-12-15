@@ -115,10 +115,8 @@ class SignupScreenState extends State<SignupScreen> {
           );
         }
         return Scaffold(
-          backgroundColor: MyColors.backgroundColor,
           appBar: AppBar(
-            title: const Text('Sign Up', style: TextStyle(color: Colors.white)),
-            backgroundColor: MyColors.primaryColor,
+            title: const Text('Sign Up'),
             leading: IconButton(
               icon: const Icon(
                 Icons.arrow_back,

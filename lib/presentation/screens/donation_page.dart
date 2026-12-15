@@ -87,7 +87,7 @@
 //                   backgroundColor: MyColors.primaryColor,
 //                 ),
 //                 onPressed: _startPayment,
-//                 child: const Text('Donate with Khalti', style: TextStyle(color: Colors.white)),
+//                 child: const Text('Donate with Khalti'),
 //               ),
 //             ],
 //           ),

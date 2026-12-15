@@ -85,19 +85,15 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        title: Text(
-          donorName != null ? 'Welcome, $donorName!' : 'Welcome!',
-          style: const TextStyle(color: Colors.white),
-        ),
-        backgroundColor: MyColors.primaryColor,
+        title: Text(donorName != null ? 'Hi, $donorName' : 'Welcome'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: const Icon(Icons.logout),
             onPressed: _logout,
-            tooltip: 'Logout',
+            tooltip: 'Log out',
           ),
         ],
       ),
@@ -113,32 +109,95 @@ class _HomeScreenState extends State<HomeScreen> {
                   return Center(child: Text('Error: ${snapshot.error}'));
                 }
                 final requests = snapshot.data ?? [];
-                if (requests.isEmpty) {
-                  return const Center(
-                      child: Text('No matching blood requests found.'));
-                }
-                return ListView.builder(
-                  itemCount: requests.length,
-                  itemBuilder: (context, index) {
-                    final request = requests[index];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 16),
-                      elevation: 2,
-                      child: ListTile(
-                        title: Text('Requested by: ${request.name}'),
-                        subtitle: Text('Location: ${request.location}'),
-                        trailing: Text(
-                          '${request.bloodType} ${request.rhFactor}',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: MyColors.primaryColor,
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  children: [
+                    _BloodTypeBanner(
+                        type: '$donorBloodType$donorRhFactor',
+                        count: requests.length),
+                    const SizedBox(height: 24),
+                    Text('Requests you can help with',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    if (requests.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Column(
+                          children: [
+                            Icon(Icons.check_circle_outline,
+                                size: 48, color: scheme.onSurfaceVariant),
+                            const SizedBox(height: 12),
+                            Text('No matching blood requests right now.',
+                                style: TextStyle(
+                                    color: scheme.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                    for (final request in requests)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 52,
+                                  height: 52,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: scheme.primaryContainer,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    '${request.bloodType}${request.rhFactor}',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: scheme.primary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(request.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Icon(Icons.place_outlined,
+                                              size: 16,
+                                              color:
+                                                  scheme.onSurfaceVariant),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              request.location,
+                                              maxLines: 1,
+                                              overflow:
+                                                  TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                  color: scheme
+                                                      .onSurfaceVariant),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    );
-                  },
+                  ],
                 );
               },
             )
@@ -152,24 +211,74 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         label: const Text('Donate'),
         icon: const Icon(Icons.favorite),
-        backgroundColor: MyColors.primaryColor,
-        foregroundColor: Colors.white,
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: MyColors.primaryColor,
-        unselectedItemColor: Colors.grey,
-        currentIndex: 0,
-        onTap: (index) {
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 0,
+        onDestinationSelected: (index) {
           if (index == 1) {
             Navigator.pushNamed(context, '/bloodBankList');
           } else if (index == 2) {
             Navigator.pushNamed(context, '/profile');
           }
         },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: "Home"),
+          NavigationDestination(icon: Icon(Icons.search), label: "Search"),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: "Profile"),
+        ],
+      ),
+    );
+  }
+}
+
+class _BloodTypeBanner extends StatelessWidget {
+  final String type;
+  final int count;
+  const _BloodTypeBanner({required this.type, required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [MyColors.primaryColor, MyColors.primaryDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Your blood type',
+                    style: TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 4),
+                Text(type,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 36,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(
+                  count == 1
+                      ? '1 request needs you'
+                      : '$count requests need you',
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.bloodtype, color: Colors.white24, size: 84),
         ],
       ),
     );

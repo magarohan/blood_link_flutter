@@ -111,13 +111,10 @@ class AddRequestState extends State<AddRequestPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
         title: const Text(
           'Add Blood Request',
-          style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: MyColors.primaryColor,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -273,8 +270,7 @@ class AddRequestState extends State<AddRequestPage> {
                   onPressed: _addRequest,
                   style: ElevatedButton.styleFrom(
                       backgroundColor: MyColors.primaryColor),
-                  child: const Text('Add Request',
-                      style: TextStyle(color: Colors.white)),
+                  child: const Text('Add Request'),
                 ),
               ),
             ],

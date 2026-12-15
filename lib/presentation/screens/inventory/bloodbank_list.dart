@@ -19,16 +19,10 @@ class _BloodBankListState extends State<BloodBankList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        backgroundColor: MyColors.primaryColor,
         elevation: 2,
         title: const Text(
           "Blood Banks",
-          style: TextStyle(color: Colors.white, fontSize: 18),
-        ),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
         ),
       ),
       body: StreamBuilder<List<model.BloodBank>>(
@@ -68,17 +62,9 @@ class _BloodBankListState extends State<BloodBankList> {
       padding: const EdgeInsets.all(16.0),
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: MyColors.primaryColor),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withAlpha(51),
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: MyColors.surfaceColor,
+        border: Border.all(color: MyColors.outlineColor),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,8 +133,7 @@ class _BloodBankListState extends State<BloodBankList> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8)),
                 ),
-                child: const Text('View Inventory',
-                    style: TextStyle(color: Colors.white)),
+                child: const Text('View Inventory'),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -169,12 +154,11 @@ class _BloodBankListState extends State<BloodBankList> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: MyColors.secondaryColor,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8)),
                 ),
-                child: const Text('View Location',
-                    style: TextStyle(color: Colors.white)),
+                child: const Text('View Location'),
               ),
             ],
           ),

@@ -1,4 +1,3 @@
-import 'package:blood_link/themes/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomDropdownWidget extends StatelessWidget {
@@ -60,12 +59,6 @@ class CustomDropdownWidget extends StatelessWidget {
             prefixIconConstraints: const BoxConstraints(
               minWidth: 0,
               minHeight: 0,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: MyColors.primaryColor),
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8.0),
             ),
           ),
         ),
