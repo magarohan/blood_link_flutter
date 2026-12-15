@@ -161,8 +161,8 @@ class _MapPickerDialogState extends State<MapPickerDialog> {
               FlutterMap(
                 mapController: _mapController,
                 options: MapOptions(
-                  center: selectedLocation!,
-                  zoom: 16,
+                  initialCenter: selectedLocation!,
+                  initialZoom: 16,
                   onTap: (_, point) {
                     setState(() {
                       selectedLocation = point;
@@ -182,7 +182,7 @@ class _MapPickerDialogState extends State<MapPickerDialog> {
                         point: selectedLocation!,
                         width: 60,
                         height: 60,
-                        builder: (context) => const Icon(
+                        child: const Icon(
                           Icons.location_pin,
                           color: Colors.red,
                           size: 50,
