@@ -8,11 +8,8 @@ class StaffManagementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        title: const Text("Staff Management",
-            style: TextStyle(color: Colors.white)),
-        backgroundColor: MyColors.primaryColor,
+        title: const Text("Staff Management"),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),

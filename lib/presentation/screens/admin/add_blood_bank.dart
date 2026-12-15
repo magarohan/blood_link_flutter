@@ -92,12 +92,9 @@ class _AddBloodBankPageState extends State<AddBloodBankPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
         title:
-            const Text("Add Blood Bank", style: TextStyle(color: Colors.white)),
-        backgroundColor: MyColors.primaryColor,
-        iconTheme: const IconThemeData(color: Colors.white),
+            const Text("Add Blood Bank"),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -149,8 +146,7 @@ class _AddBloodBankPageState extends State<AddBloodBankPage> {
               ElevatedButton.icon(
                 onPressed: _pickLocation,
                 icon: const Icon(Icons.map, color: Colors.white),
-                label: const Text("Pick from Map",
-                    style: TextStyle(color: Colors.white)),
+                label: const Text("Pick from Map"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: MyColors.secondaryColor,
                   shape: RoundedRectangleBorder(
