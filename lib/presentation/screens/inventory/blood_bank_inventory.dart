@@ -32,10 +32,8 @@ class _BloodBankInventoryScreenState extends State<BloodBankInventoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Blood Inventory', style: TextStyle(color: Colors.white)),
-        backgroundColor: MyColors.primaryColor,
+        title: const Text('Blood Inventory'),
       ),
       body: StreamBuilder<List<Blood>>(
         stream: _firestoreService.streamBloodByBank(widget.bloodBankId),
@@ -91,27 +89,19 @@ class _BloodBankInventoryScreenState extends State<BloodBankInventoryScreen> {
                       padding: const EdgeInsets.all(16.0),
                       margin: const EdgeInsets.symmetric(vertical: 8.0),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.red),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withAlpha(51),
-                            spreadRadius: 2,
-                            blurRadius: 5,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
+        color: MyColors.surfaceColor,
+        border: Border.all(color: MyColors.outlineColor),
+        borderRadius: BorderRadius.circular(16),
+      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${blood.bloodType}${blood.rhFactor}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red,
+                              color: MyColors.primaryColor,
                             ),
                           ),
                           const SizedBox(height: 10),

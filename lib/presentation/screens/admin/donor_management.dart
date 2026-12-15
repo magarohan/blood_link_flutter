@@ -45,13 +45,10 @@ class DonorManagementPageState extends State<DonorManagementPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
         title: const Text(
           "Donor Management",
-          style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: MyColors.primaryColor,
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())

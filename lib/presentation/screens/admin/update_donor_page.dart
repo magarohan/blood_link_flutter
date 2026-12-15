@@ -110,11 +110,8 @@ class UpdateDonorPageState extends State<UpdateDonorPage> {
             }
           },
           child: Scaffold(
-            backgroundColor: MyColors.backgroundColor,
             appBar: AppBar(
-              title: const Text('Update Donor',
-                  style: TextStyle(color: Colors.white)),
-              backgroundColor: MyColors.primaryColor,
+              title: const Text('Update Donor'),
             ),
             body: Padding(
               padding: const EdgeInsets.all(16.0),
@@ -175,8 +172,7 @@ class UpdateDonorPageState extends State<UpdateDonorPage> {
                               ),
                             );
                           }
-                          return const Text('Update Donor',
-                              style: TextStyle(color: Colors.white));
+                          return const Text('Update Donor');
                         },
                       ),
                     ),

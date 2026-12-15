@@ -1,4 +1,3 @@
-import 'package:blood_link/themes/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -8,6 +7,7 @@ class CustomTextField extends StatelessWidget {
   final bool isPassword;
   final Widget? icon;
   final TextInputType? keyboardType;
+  final bool enabled;
 
   const CustomTextField({
     super.key,
@@ -17,6 +17,7 @@ class CustomTextField extends StatelessWidget {
     this.isPassword = false,
     this.icon,
     this.keyboardType,
+    this.enabled = true,
   });
 
   @override
@@ -35,6 +36,7 @@ class CustomTextField extends StatelessWidget {
         const SizedBox(height: 8),
         TextField(
           controller: controller,
+          enabled: enabled,
           obscureText: isPassword,
           keyboardType: keyboardType,
           decoration: InputDecoration(
@@ -52,15 +54,7 @@ class CustomTextField extends StatelessWidget {
               minWidth: 0,
               minHeight: 0,
             ),
-            iconColor: MyColors.primaryColor,
-            labelText: hint,
-            labelStyle: const TextStyle(fontSize: 14),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: MyColors.primaryColor),
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8.0),
-            ),
+            hintText: hint,
           ),
         ),
       ],

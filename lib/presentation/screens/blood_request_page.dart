@@ -16,13 +16,10 @@ class BloodRequestsPageState extends State<BloodRequestsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
         title: const Text(
           "Blood Requests",
-          style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: MyColors.primaryColor,
       ),
       body: StreamBuilder<List<Request>>(
         stream: _firestoreService.streamAllRequests(),

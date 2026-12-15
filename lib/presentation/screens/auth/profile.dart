@@ -3,7 +3,6 @@ import 'package:blood_link/core/service/firestore_service.dart';
 import 'package:blood_link/data/models/user_model.dart';
 import 'package:blood_link/presentation/widgets/custom_button_widget.dart';
 import 'package:blood_link/presentation/widgets/custom_text_field.dart';
-import 'package:blood_link/themes/colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,6 +28,7 @@ class ProfilePageState extends State<ProfilePage> {
   late Future<AppConfig> _configFuture;
   final FirestoreService _firestoreService = FirestoreService();
   UserModel? _user;
+  bool _isEditing = false;
 
   @override
   void initState() {
@@ -56,11 +56,7 @@ class ProfilePageState extends State<ProfilePage> {
         if (user != null) {
           setState(() {
             _user = user;
-            nameController.text = user.name;
-            emailController.text = user.email;
-            bloodTypeController.text = user.bloodType ?? '';
-            rhFactorController.text = user.rhFactor ?? '';
-            locationController.text = user.location;
+            _fillControllers(user);
           });
         }
       } catch (e) {
@@ -71,6 +67,19 @@ class ProfilePageState extends State<ProfilePage> {
         }
       }
     }
+  }
+
+  void _fillControllers(UserModel user) {
+    nameController.text = user.name;
+    emailController.text = user.email;
+    bloodTypeController.text = user.bloodType ?? '';
+    rhFactorController.text = user.rhFactor ?? '';
+    locationController.text = user.location;
+  }
+
+  void _cancelEdit() {
+    if (_user != null) _fillControllers(_user!);
+    setState(() => _isEditing = false);
   }
 
   Future<void> _saveProfile() async {
@@ -97,7 +106,10 @@ class ProfilePageState extends State<ProfilePage> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text("✅ Profile updated successfully")),
           );
-          Navigator.pop(context);
+          setState(() {
+            _user = updatedUser;
+            _isEditing = false;
+          });
         }
       } catch (e) {
         if (mounted) {
@@ -110,12 +122,30 @@ class ProfilePageState extends State<ProfilePage> {
   }
 
   @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    bloodTypeController.dispose();
+    rhFactorController.dispose();
+    locationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final name = _user?.name ?? '';
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Edit Profile'),
-        backgroundColor: MyColors.primaryColor,
+        title: Text(_isEditing ? 'Edit Profile' : 'My Profile'),
+        actions: [
+          if (!_isEditing && _user != null)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit profile',
+              onPressed: () => setState(() => _isEditing = true),
+            ),
+        ],
       ),
       body: FutureBuilder<AppConfig>(
         future: _configFuture,
@@ -123,29 +153,81 @@ class ProfilePageState extends State<ProfilePage> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final config = snapshot.data!;
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-              key: _formKey,
-              child: ListView(
-                children: [
-                  CustomTextField(hint: "Name", controller: nameController),
-                  CustomTextField(hint: "Email", controller: emailController),
-                  CustomTextField(
-                      hint: "Blood Type", controller: bloodTypeController),
-                  CustomTextField(
-                      hint: "Rh Factor", controller: rhFactorController),
-                  CustomTextField(
-                      hint: "Location", controller: locationController),
-                  const SizedBox(height: 20),
+          return Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                Center(
+                  child: CircleAvatar(
+                    radius: 40,
+                    backgroundColor: scheme.primaryContainer,
+                    child: Text(
+                      name.isNotEmpty ? name[0].toUpperCase() : '?',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                CustomTextField(
+                    label: "Name",
+                    controller: nameController,
+                    enabled: _isEditing),
+                const SizedBox(height: 16),
+                CustomTextField(
+                    label: "Email",
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    enabled: _isEditing),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: CustomTextField(
+                          label: "Blood type",
+                          controller: bloodTypeController,
+                          enabled: _isEditing),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CustomTextField(
+                          label: "Rh factor",
+                          controller: rhFactorController,
+                          enabled: _isEditing),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                CustomTextField(
+                    label: "Location",
+                    controller: locationController,
+                    enabled: _isEditing),
+                const SizedBox(height: 28),
+                if (_isEditing) ...[
                   CustomButton(
                     type: ButtonType.text,
                     title: "Save Profile",
+                    color: scheme.primary,
                     onPressed: _saveProfile,
-                  )
-                ],
-              ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: _cancelEdit,
+                    child: const Text("Cancel"),
+                  ),
+                ] else
+                  CustomButton(
+                    type: ButtonType.text,
+                    title: "Edit Profile",
+                    color: scheme.primary,
+                    onPressed: () => setState(() => _isEditing = true),
+                  ),
+              ],
             ),
           );
         },
