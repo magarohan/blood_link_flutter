@@ -18,7 +18,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/app_config.dart';
 import '../../../core/constants/colors.dart';
-import '../../widgets/custom_svg_widget.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -109,53 +108,77 @@ class _LoginScreenState extends State<LoginScreen> {
             );
           }
 
+          final isLoading = state.status == AppStatus.loading;
+          final scheme = Theme.of(context).colorScheme;
           return Scaffold(
-            backgroundColor: Colors.white,
             body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
+              child: Center(
                 child: SingleChildScrollView(
-                  child: Center(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
                     child: Column(
-                      spacing: 10,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset('assets/blood_drop.png', height: 60),
-                            Text(
-                              'Blood Link',
-                              style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: MyColors.primaryColor),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: MyColors.primarySoft,
+                              shape: BoxShape.circle,
                             ),
-                          ],
+                            child: Image.asset('assets/blood_drop.png',
+                                height: 56),
+                          ),
                         ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Blood Link',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: scheme.primary,
+                              ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Connecting donors with those in need',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                        ),
+                        const SizedBox(height: 32),
                         CustomTextField(
                           icon: SvgPicture.asset(
                             kMailIcon,
                             colorFilter: ColorFilter.mode(
                                 MyColors.primaryColor, BlendMode.srcIn),
                           ),
-                          isPassword: false,
                           controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
                           hint: "email@bloodlink.com",
-                          label: "Enter your email address",
+                          label: "Email address",
                         ),
+                        const SizedBox(height: 16),
                         CustomTextField(
                           isPassword: true,
-                          label: "Enter Password",
+                          label: "Password",
                           icon: SvgPicture.asset(
                             kPasswordIcon,
                             colorFilter: ColorFilter.mode(
                                 MyColors.primaryColor, BlendMode.srcIn),
                           ),
                           controller: _passwordController,
-                          hint: "********",
+                          hint: "Enter your password",
                         ),
+                        const SizedBox(height: 16),
                         CustomDropdownWidget(
-                          label: "User Type",
+                          label: "User type",
                           items: userType,
                           value: _selectedUserType,
                           hint: "Select",
@@ -165,44 +188,36 @@ class _LoginScreenState extends State<LoginScreen> {
                             });
                           },
                         ),
-                        const SizedBox(
-                          height: 30,
-                        ),
-                        state.status == AppStatus.loading
-                            ? const CircularProgressIndicator()
-                            : CustomButton(
-                                type: ButtonType.icon,
-                                icon: kLoginIcon,
-                                title: "Login",
-                                onPressed: _login,
-                                iconSize: 20,
-                                color: AppColors.kPrimary,
-                                isIconAtFirst: true,
-                              ),
-                        Row(
-                          spacing: 5,
-                          children: [
-                            Expanded(
-                              child: Divider(
-                                color: MyColors.primaryColor
-                                    .withValues(alpha: 0.5),
-                              ),
-                            ),
-                            const Text("New to blood link ?"),
-                            Expanded(
-                              child: Divider(
-                                color: MyColors.primaryColor
-                                    .withValues(alpha: 0.5),
-                              ),
-                            )
-                          ],
-                        ),
+                        const SizedBox(height: 28),
                         CustomButton(
                           type: ButtonType.icon,
-                          icon: kSignupIcon,
-                          title: "Create an account",
+                          icon: kLoginIcon,
+                          title: "Log in",
+                          onPressed: _login,
+                          iconSize: 20,
+                          color: AppColors.kPrimary,
                           isIconAtFirst: true,
-                          iconSize: 15,
+                          isLoading: isLoading,
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            const Expanded(child: Divider()),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Text(
+                                "New to Blood Link?",
+                                style: TextStyle(
+                                    color: scheme.onSurfaceVariant,
+                                    fontSize: 13),
+                              ),
+                            ),
+                            const Expanded(child: Divider()),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        OutlinedButton(
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -211,114 +226,35 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             );
                           },
+                          child: const Text("Create an account"),
                         ),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: MyColors.primaryColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: MyColors.primaryColor
-                                            .withValues(alpha: 0.2),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: CustomSvgWidget(
-                                        icon: kHeartIcon,
-                                        color: MyColors.primaryColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    const Text(
-                                      "Be a Donor",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const Text(
-                                      "Save Lives",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                  ],
-                                ),
+                        const SizedBox(height: 28),
+                        const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: _ValueTile(
+                                icon: Icons.favorite_outline,
+                                title: "Be a donor",
+                                subtitle: "Save lives",
                               ),
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: MyColors.primaryColor
-                                            .withValues(alpha: 0.2),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: CustomSvgWidget(
-                                        icon: kSearchIcon,
-                                        color: MyColors.primaryColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    const Text(
-                                      "Find Donors",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const Text(
-                                      "When you need it",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                  ],
-                                ),
+                            ),
+                            Expanded(
+                              child: _ValueTile(
+                                icon: Icons.search,
+                                title: "Find donors",
+                                subtitle: "When you need it",
                               ),
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: MyColors.primaryColor
-                                            .withValues(alpha: 0.2),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: CustomSvgWidget(
-                                        icon: kHeartIcon,
-                                        color: MyColors.primaryColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    const Text(
-                                      "Build",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const Text(
-                                      "Healthier Community",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                  ],
-                                ),
+                            ),
+                            Expanded(
+                              child: _ValueTile(
+                                icon: Icons.groups_outlined,
+                                title: "Build",
+                                subtitle: "A healthier community",
                               ),
-                            ],
-                          ),
-                        )
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -328,6 +264,38 @@ class _LoginScreenState extends State<LoginScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _ValueTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  const _ValueTile(
+      {required this.icon, required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: scheme.primary, size: 22),
+        ),
+        const SizedBox(height: 8),
+        Text(title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+      ],
     );
   }
 }

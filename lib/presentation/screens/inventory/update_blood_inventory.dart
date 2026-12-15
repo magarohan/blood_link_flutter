@@ -87,11 +87,8 @@ class _UpdateBloodInventoryState extends State<UpdateBloodInventory> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MyColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Update Blood Inventory',
-            style: TextStyle(color: Colors.white)),
-        backgroundColor: MyColors.primaryColor,
+        title: const Text('Update Blood Inventory'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -121,8 +118,7 @@ class _UpdateBloodInventoryState extends State<UpdateBloodInventory> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8)),
               ),
-              child: const Text('Update Inventory',
-                  style: TextStyle(color: Colors.white)),
+              child: const Text('Update Inventory'),
             ),
           ],
         ),

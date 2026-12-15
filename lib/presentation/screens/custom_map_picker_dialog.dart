@@ -182,9 +182,9 @@ class _MapPickerDialogState extends State<MapPickerDialog> {
                         point: selectedLocation!,
                         width: 60,
                         height: 60,
-                        child: const Icon(
+                        child: Icon(
                           Icons.location_pin,
-                          color: Colors.red,
+                          color: MyColors.primaryColor,
                           size: 50,
                         ),
                       ),
