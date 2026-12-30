@@ -1,3 +1,0 @@
-- `[x]` Update `lib/main.dart` to pass `clientId` for web in `GoogleSignIn.instance.initialize`
-- `[x]` Update `web/index.html` with fallback meta tag
-- `[x]` Update `walkthrough.artifact.md`

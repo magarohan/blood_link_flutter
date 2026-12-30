@@ -1,7 +1,0 @@
-- `[x]` Add imports and `_logJson` helper to `FirestoreService`
-- `[x]` Instrument `User` methods with logging
-- `[x]` Instrument `Blood` methods with logging
-- `[x]` Instrument `Blood Bank` methods with logging
-- `[x]` Instrument `Request` methods with logging
-- `[x]` Instrument `Hospital Blood` methods with logging
-- `[x]` Verify formatted output in debug console
